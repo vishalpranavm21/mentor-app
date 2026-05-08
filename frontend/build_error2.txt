@@ -1,0 +1,28 @@
+node.exe : - Building...
+At line:1 char:1
++ & "C:\Program 
+Files\nodejs/node.exe" 
+"C:\Program 
+Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~
+    + CategoryInfo           
+   : NotSpecified: (- Build  
+  ing...:String) [], Remot   
+ eException
+    + FullyQualifiedErrorId  
+   : NativeCommandError
+ 
+
+Initial chunk files   | Names         |  Raw size | Estimated transfer size
+main-U2YEB7CO.js      | main          | 667.48 kB |               129.06 kB
+styles-IKCDZKD2.css   | styles        |  80.53 kB |                18.22 kB
+polyfills-FFHMD2TL.js | polyfills     |  33.71 kB |                11.02 kB
+
+                      | Initial total | 781.72 kB |               158.30 kB
+
+Output location: D:\M.tech at RVCE\Notes\1st sem\DT_Lab\projectpilot\copy_dt_lab-main\frontend\dist\frontend
+
+Application bundle generation complete. [449.956 seconds]
+

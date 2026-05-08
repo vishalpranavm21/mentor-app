@@ -1,0 +1,197 @@
+<div class="reg-page student-page">
+
+    <!-- Left Panel -->
+    <div class="left-panel">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+
+        <div class="panel-logo">
+            <span class="dot"></span> Project Pilot
+        </div>
+
+        <div class="panel-hero">
+            <div class="panel-badge">
+                <i class="fas fa-rocket"></i> Student Program
+            </div>
+            <h2 class="panel-title">
+                Find your guide.<br>
+                <span>Accelerate growth.</span>
+            </h2>
+            <p class="panel-desc">
+                Get matched with experienced mentors who'll help you navigate your career, projects, and goals.
+            </p>
+        </div>
+
+        <div class="panel-testimonial">
+            <p>"My mentor helped me land my first internship at a top startup. Best decision I made this year."</p>
+            <div class="testimonial-author">
+                <div class="avatar-circle">AK</div>
+                <div>
+                    <div class="author-name">Arjun Kumar</div>
+                    <div class="author-role">CS Junior · IIT Delhi</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Panel -->
+    <div class="right-panel">
+        <div class="form-container">
+
+            <div class="form-topnav">
+                <a routerLink="/" class="back-link"><i class="fas fa-arrow-left"></i> Back to Home</a>
+                <div class="step-indicator">
+                    <div class="step-dot active"></div>
+                    <div class="step-dot"></div>
+                    <div class="step-dot"></div>
+                </div>
+            </div>
+
+            <div class="form-heading">
+                <div class="form-eyebrow"><i class="fas fa-graduation-cap"></i> Student Registration</div>
+                <h1 class="form-title">Join as a <span class="grad-text">Student</span></h1>
+                <p class="form-subtitle">Create your profile and get matched with the right mentor.</p>
+            </div>
+
+            <div *ngIf="errorMessage" class="alert-error animate-slide-up">
+                <i class="fas fa-exclamation-circle"></i> {{ errorMessage }}
+            </div>
+
+            <form (submit)="onRegister($event)" class="reg-form">
+                <div class="form-grid-2">
+
+                    <div class="field">
+                        <label>Full Name</label>
+                        <div class="input-wrap">
+                            <input class="inp" type="text" name="name" [(ngModel)]="registerData.name"
+                                placeholder="Alex Johnson" required>
+                            <i class="fas fa-user icon"></i>
+                        </div>
+                    </div>
+
+                    <div class="field full">
+                        <label>Email Address</label>
+                        <div class="input-wrap">
+                            <input class="inp" type="email" name="email" [(ngModel)]="registerData.email"
+                                placeholder="alex@university.edu" required>
+                            <i class="fas fa-envelope icon"></i>
+                        </div>
+                    </div>
+
+
+                    <div class="field">
+                        <label>Password</label>
+                        <div class="input-wrap">
+                            <input class="inp" type="password" name="password" [(ngModel)]="registerData.password"
+                                placeholder="Strong password" required>
+                            <i class="fas fa-lock icon"></i>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label>Confirm Password</label>
+                        <div class="input-wrap">
+                            <input class="inp" type="password" name="confirmPassword" [(ngModel)]="confirmPassword"
+                                placeholder="Confirm password" required>
+                            <i class="fas fa-lock-alert icon"></i>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label>Institution / College</label>
+                        <div class="input-wrap">
+                            <input class="inp" type="text" name="institution" [(ngModel)]="registerData.institution"
+                                placeholder="e.g. IIT Bombay" required>
+                            <i class="fas fa-university icon"></i>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label>USN / ID Number</label>
+                        <div class="input-wrap">
+                            <input class="inp" type="text" name="usn" [(ngModel)]="registerData.usn"
+                                placeholder="e.g. 1RV21CS001" required>
+                            <i class="fas fa-id-card icon"></i>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label>Domain of Interest</label>
+                        <div class="input-wrap">
+                            <input class="inp" type="text" name="domain" [(ngModel)]="registerData.domain"
+                                placeholder="e.g. Web Development" required>
+                            <i class="fas fa-microchip icon"></i>
+                        </div>
+                    </div>
+
+
+                    <div class="field">
+                        <label>Year of Study</label>
+                        <div class="input-wrap">
+                            <input class="inp" type="text" name="yearOfStudy" [(ngModel)]="registerData.yearOfStudy"
+                                placeholder="e.g. 3rd Year" required>
+                            <i class="fas fa-calendar-days icon"></i>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label>Field / Major</label>
+                        <div class="input-wrap">
+                            <input class="inp" type="text" name="major" [(ngModel)]="registerData.major"
+                                placeholder="e.g. Computer Science" required>
+                            <i class="fas fa-book icon"></i>
+                        </div>
+                    </div>
+
+                    <div class="field full">
+                        <label>What are you looking to achieve?</label>
+                        <div class="goals-grid">
+                            <div class="goal-card" *ngFor="let goal of goalOptions" [class.selected]="goal.selected"
+                                (click)="toggleGoal(goal)">
+                                <i [class]="goal.icon"></i> {{ goal.label }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="field full">
+                        <label>Skills / Interests</label>
+                        <div class="input-wrap">
+                            <input class="inp" type="text" name="skills" [(ngModel)]="registerData.skills"
+                                placeholder="Type or pick below…">
+                            <i class="fas fa-tags icon"></i>
+                        </div>
+                        <div class="chips-area">
+                            <div class="chip" *ngFor="let chip of skillChips" [class.selected]="chip.selected"
+                                (click)="toggleSkillChip(chip)">
+                                {{ chip.label }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="field full">
+                        <label>About You / Goals</label>
+                        <div class="input-wrap">
+                            <textarea class="inp" name="shortDescription" [(ngModel)]="registerData.shortDescription"
+                                rows="3"
+                                placeholder="Tell mentors about yourself, your goals, and what kind of guidance you're looking for…"
+                                (input)="updateWordCount()" required></textarea>
+                            <i class="fas fa-pen-line icon top"></i>
+                        </div>
+                        <div class="word-meta">
+                            <span [class.over-limit]="wordCount > 200">{{ wordCount }}/200 words</span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <button type="submit" class="submit-btn student-btn">
+                    Join as Student <i class="fas fa-arrow-right"></i>
+                </button>
+
+                <div class="form-divider">or</div>
+                <p class="signin-link">Already have an account? <a routerLink="/login/student">Sign In</a></p>
+            </form>
+
+        </div>
+    </div>
+</div>

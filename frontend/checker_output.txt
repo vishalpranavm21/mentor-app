@@ -1,0 +1,90 @@
+Line 1: pushed div
+Line 4: pushed aside
+Line 5: pushed div
+Line 6: pushed div
+Line 6: pushed i
+Line 6: popped i, top was i
+Line 6: popped div, top was div
+Line 7: pushed span
+Line 7: popped span, top was span
+Line 8: popped div, top was div
+Line 10: pushed nav
+Line 11: pushed span
+Line 11: popped span, top was span
+Line 12: pushed a
+Line 13: pushed i
+Line 13: popped i, top was i
+Line 13: pushed span
+Line 13: popped span, top was span
+Line 14: popped a, top was a
+Line 15: pushed a
+Line 16: pushed i
+Line 16: popped i, top was i
+Line 16: pushed span
+Line 16: popped span, top was span
+Line 17: popped a, top was a
+Line 18: pushed a
+Line 19: pushed i
+Line 19: popped i, top was i
+Line 19: pushed span
+Line 19: popped span, top was span
+Line 20: popped a, top was a
+Line 21: pushed a
+Line 22: pushed i
+Line 22: popped i, top was i
+Line 22: pushed span
+Line 22: popped span, top was span
+Line 23: popped a, top was a
+Line 25: pushed span
+Line 25: popped span, top was span
+Line 26: pushed a
+Line 27: pushed i
+Line 27: popped i, top was i
+Line 27: pushed span
+Line 27: popped span, top was span
+Line 28: pushed app-chat-notification-badge
+Line 28: popped app-chat-notification-badge, top was app-chat-notification-badge
+Line 29: popped a, top was a
+Line 30: popped nav, top was nav
+Line 32: pushed div
+Line 33: pushed a
+Line 34: pushed i
+Line 34: popped i, top was i
+Line 34: pushed span
+Line 34: popped span, top was span
+Line 35: popped a, top was a
+Line 36: popped div, top was div
+Line 37: popped aside, top was aside
+Line 40: pushed main
+Line 43: pushed div
+Line 44: pushed div
+Line 45: pushed nav
+Line 46: pushed a
+Line 46: popped a, top was a
+Line 47: pushed i
+Line 47: popped i, top was i
+Line 48: pushed a
+Line 48: popped a, top was a
+Line 49: pushed i
+Line 49: popped i, top was i
+Line 50: pushed span
+Line 50: popped span, top was span
+Line 51: popped nav, top was nav
+Line 52: pushed h1
+Line 52: pushed span
+Line 52: popped span, top was span
+Line 52: popped h1, top was h1
+Line 53: pushed p
+Line 53: popped p, top was p
+Line 54: popped div, top was div
+Line 56: pushed div
+Line 59: pushed span
+Line 59: popped span, top was span
+Line 61: popped div, top was div
+Line 62: pushed button
+Line 63: pushed i
+Line 63: popped i, top was i
+Line 65: popped button, top was button
+Line 66: popped div, top was div
+Line 67: popped div, top was main
+Mismatch at line 67

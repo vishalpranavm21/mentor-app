@@ -1,0 +1,413 @@
+<div class="md-layout">
+
+    <!-- ═══════ SIDEBAR ═══════ -->
+    <aside class="md-sidebar">
+        <div class="sd-brand">
+            <div class="brand-icon"><i class="fas fa-flask"></i></div>
+            <span class="brand-name">Project Pilot</span>
+        </div>
+
+        <nav class="sd-nav">
+            <span class="nav-label">Main</span>
+            <a routerLink="/mentor/dashboard" routerLinkActive="active" class="nav-item">
+                <i class="fas fa-table-cells-large"></i><span>Dashboard</span>
+            </a>
+            <a routerLink="/mentor/mentees" routerLinkActive="active" class="nav-item">
+                <i class="fas fa-user-graduate"></i><span>My Mentees</span>
+            </a>
+            <a routerLink="/mentor/requests" routerLinkActive="active" class="nav-item">
+                <i class="fas fa-inbox"></i><span>Requests</span>
+            </a>
+
+            <span class="nav-label" style="margin-top:1rem">Communication</span>
+            <a routerLink="/chat" routerLinkActive="active" class="nav-item">
+                <i class="fas fa-comments"></i><span>Chat</span>
+                <app-chat-notification-badge></app-chat-notification-badge>
+            </a>
+
+        </nav>
+
+        <div class="sd-sidebar-footer">
+            <a routerLink="/" class="nav-item logout-item">
+                <i class="fas fa-sign-out-alt"></i><span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- ═══════ MAIN ═══════ -->
+    <main class="md-main">
+
+        <!-- Topbar -->
+        <div class="md-topbar">
+            <div class="topbar-left">
+                <div class="welcome-pill mentor-pill">
+                    <span class="pulse-dot"></span> My Mentees
+                </div>
+                <h1 class="welcome-title">
+                    Your <span class="grad-text-mentor">Mentorships</span>
+                </h1>
+                <p class="welcome-sub">Manage and track your mentee's progress or outcomes</p>
+            </div>
+            <div class="topbar-right">
+                <div class="stat-pill">
+                    <i class="fas fa-users"></i>
+                    <span class="stat-pill-value">{{ mentees.length }}</span>
+                    <span class="stat-pill-label">Total Projects</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-mentees" *ngIf="!mentees || mentees.length === 0">
+            <div class="empty-icon-box"><i class="fas fa-user-group"></i></div>
+            <h4>No Mentorships</h4>
+            <p>Accept a request to start mentoring students!</p>
+            <a routerLink="/mentor/requests" class="btn-primary-mentor">
+                <i class="fas fa-inbox"></i> View Requests
+            </a>
+        </div>
+
+        <!-- Mentees Grid -->
+        <div class="mentees-grid" *ngIf="mentees && mentees.length > 0">
+
+            <div class="mentee-card-full" *ngFor="let m of mentees; let i = index"
+                [style.animation-delay]="i * 0.05 + 's'">
+
+                <div class="mcf-header">
+                    <div class="mcf-student">
+                        <div class="mcf-avatar">{{ getInitials(m.student.name) }}</div>
+                        <div class="mcf-student-info">
+                            <h4 class="mcf-student-name">{{ m.student.name }}</h4>
+                            <span class="mcf-student-domain">{{ m.student.domain }}</span>
+                        </div>
+                    </div>
+                    <button class="btn-chat-icon" (click)="openChat(m.student._id)">
+                        <i class="fas fa-message"></i>
+                    </button>
+                </div>
+
+                <div class="mcf-project">
+                    <div class="project-label">Project</div>
+                    <h5 class="project-title">{{ m.title }}</h5>
+                </div>
+
+                <div class="mcf-progress" *ngIf="m.status !== 'dropped_by_mentor' && m.status !== 'dropped_by_student'">
+                    <div class="progress-header">
+                        <span class="progress-label">Progress</span>
+                        <span class="progress-pct grad-text-mentor">{{ m.progress || 0 }}%</span>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill" [style.width.%]="m.progress || 0"></div>
+                    </div>
+                </div>
+
+                <div class="mcf-progress" *ngIf="m.status === 'dropped_by_mentor'">
+                    <div
+                        style="padding: 10px; border-radius: 6px; background: #fef2f2; color: #ef4444; font-weight: 600; font-size: 13px; display: flex; align-items: center; gap: 6px;">
+                        <i class="fas fa-user-xmark"></i> Dropped out by mentor
+                    </div>
+                </div>
+
+                <div class="mcf-progress" *ngIf="m.status === 'dropped_by_student'">
+                    <div
+                        style="padding: 10px; border-radius: 6px; background: #fef2f2; color: #ef4444; font-weight: 600; font-size: 13px; display: flex; align-items: center; gap: 6px;">
+                        <i class="fas fa-user-xmark"></i> Mentee decided to drop out
+                    </div>
+                </div>
+
+                <div class="mcf-footer">
+                    <div class="mcf-date">
+                        <i class="fas fa-clock"></i> {{ m.updatedAt | date:'shortDate' }}
+                    </div>
+                    <button class="btn-manage" (click)="openProjectDetails(m)">
+                        Manage <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- ═══════ PROJECT DETAILS SLIDE-OVER ═══════ -->
+    <div class="side-panel-overlay" *ngIf="selectedProject" (click)="closeProjectDetails()">
+        <div class="side-panel" (click)="$event.stopPropagation()">
+
+            <div class="side-panel-header">
+                <h2 class="panel-title">Project <span class="grad-text-mentor">Management</span></h2>
+                <button class="btn-close" (click)="closeProjectDetails()">
+                    <i class="fas fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="side-panel-content">
+
+                <!-- Student Profile -->
+                <div class="student-profile-card">
+                    <div class="profile-avatar-big">{{ getInitials(selectedProject.student.name) }}</div>
+                    <h3 class="profile-name">{{ selectedProject.student.name }}</h3>
+                    <p class="profile-email">{{ selectedProject.student.email }}</p>
+                    <div class="profile-domain-tag">{{ selectedProject.student.domain }}</div>
+                </div>
+
+                <!-- Project Info -->
+                <div class="panel-section">
+                    <div class="section-label">Project Title</div>
+                    <h4 class="section-value">{{ selectedProject.title }}</h4>
+                </div>
+
+                <div class="panel-section">
+                    <div class="section-label">Project Idea</div>
+                    <p class="section-desc">{{ selectedProject.idea }}</p>
+                    <ng-container *ngIf="selectedProject.status === 'dropped_by_mentor'">
+                        <div
+                            style="margin-top: 1.5rem; padding: 12px; border-radius: 8px; background: #fef2f2; color: #ef4444; font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 8px;">
+                            <i class="fas fa-user-xmark" style="font-size: 16px;"></i> Dropped out by mentor
+                        </div>
+                    </ng-container>
+                    <ng-container *ngIf="selectedProject.status === 'dropped_by_student'">
+                        <div
+                            style="margin-top: 1.5rem; padding: 12px; border-radius: 8px; background: #fef2f2; color: #ef4444; font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 8px;">
+                            <i class="fas fa-user-xmark" style="font-size: 16px;"></i> Mentee decided to drop out
+                        </div>
+                    </ng-container>
+                    <ng-container
+                        *ngIf="selectedProject.status !== 'dropped_by_mentor' && selectedProject.status !== 'dropped_by_student'">
+                        <div class="progress-header"
+                            style="margin-top: 1.5rem; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                            <span class="progress-label"
+                                style="font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase;">Overall
+                                Completion</span>
+                            <span class="progress-pct grad-text-mentor" style="font-size: 14px; font-weight: 700;">{{
+                                selectedProject.progress || 0 }}%</span>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill" [style.width.%]="selectedProject.progress || 0"></div>
+                        </div>
+                    </ng-container>
+                </div>
+
+                <!-- Milestones -->
+                <div class="panel-section milestones-section">
+                    <div class="section-header">
+                        <h3 class="section-title">Milestones</h3>
+                        <button class="btn-add-milestone" (click)="openAddMilestone()"
+                            *ngIf="selectedProject.status !== 'dropped_by_mentor' && selectedProject.status !== 'dropped_by_student'">
+                            <i class="fas fa-plus"></i> Add Milestone
+                        </button>
+                    </div>
+
+                    <div class="milestone-list">
+                        <div class="milestone-card" *ngFor="let mil of selectedProject.milestones">
+
+                            <div class="mil-top">
+                                <h5 class="mil-title">{{ mil.title }}</h5>
+                                <div style="display: flex; align-items: center; gap: 8px;">
+                                    <span class="mil-status" [ngClass]="{
+                                        'status-completed': mil.status === 'completed',
+                                        'status-submitted': mil.status === 'submitted',
+                                        'status-pending': mil.status === 'pending'
+                                    }">
+                                        <span class="status-dot"></span>
+                                        {{ mil.status }}
+                                    </span>
+                                    <button class="btn-delete-mil" (click)="deleteMilestone(mil._id)"
+                                        title="Delete Milestone">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <p class="mil-desc">{{ mil.description }}</p>
+
+                            <!-- Submission Section -->
+                            <div class="mil-submission" *ngIf="mil.status !== 'pending'">
+                                <div class="submission-label">Submission</div>
+                                <div class="submission-content">
+                                    <a *ngIf="mil.submission?.startsWith('/uploads')"
+                                        [href]="'https://projectpilot-14kb.onrender.com' + mil.submission"
+                                        target="_blank" class="submission-file"
+                                        style="margin-bottom: 8px; display: inline-block;">
+                                        <i class="fas fa-file-arrow-down"></i> View File
+                                    </a>
+                                    <!-- In case it was just text submitted in an old version without submissionText -->
+                                    <div *ngIf="mil.submission && !mil.submission.startsWith('/uploads')"
+                                        class="submission-text" style="white-space: pre-wrap; margin-bottom: 8px;">
+                                        {{ mil.submission }}
+                                    </div>
+                                    <div *ngIf="mil.submissionText" class="submission-text"
+                                        style="white-space: pre-wrap; font-size: 13px; color: #475569;">
+                                        <strong>Notes: </strong><br>
+                                        {{ mil.submissionText }}
+                                    </div>
+                                </div>
+
+                                <button *ngIf="mil.status === 'submitted'" class="btn-evaluate"
+                                    (click)="openEvaluate(mil)">
+                                    <i class="fas fa-check-circle"></i> Evaluate
+                                </button>
+                            </div>
+
+                            <!-- Feedback -->
+                            <div class="mil-feedback" *ngIf="mil.feedback">
+                                <i class="fas fa-quote-left"></i>
+                                <p>{{ mil.feedback }}</p>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Actions -->
+                <ng-container
+                    *ngIf="selectedProject.status !== 'completed' && selectedProject.status !== 'dropped_by_mentor' && selectedProject.status !== 'dropped_by_student'">
+                    <button class="btn-complete-project" (click)="openCompleteModal()"
+                        style="flex: 1; padding: 10px; border-radius: 8px; font-weight: 600; cursor: pointer; border: none; background: #10b981; color: white; transition: background 0.2s;">
+                        <i class="fas fa-check-circle"></i> Project Completed
+                    </button>
+                    <button class="btn-drop-mentee" (click)="dropMentee(selectedProject._id)" style="flex: 1;">
+                        <i class="fas fa-user-minus"></i> Drop Mentee
+                    </button>
+                </ng-container>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+<!-- ═══════ ADD MILESTONE MODAL ═══════ -->
+<div class="modal-overlay" *ngIf="showAddMilestoneModal" (click)="closeAddMilestone()">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+
+        <div class="modal-header">
+            <h3 class="modal-title">Add <span class="grad-text-mentor">Milestone</span></h3>
+            <button class="btn-close" (click)="closeAddMilestone()">
+                <i class="fas fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="modal-body">
+            <div class="form-group">
+                <label class="form-label">Milestone Title</label>
+                <input type="text" [(ngModel)]="newMilestone.title" class="form-input"
+                    placeholder="e.g., Complete Database Schema">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Description</label>
+                <textarea [(ngModel)]="newMilestone.description" class="form-input" rows="4"
+                    placeholder="Describe the milestone objectives..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Due Date</label>
+                <input type="date" [(ngModel)]="newMilestone.dueDate" class="form-input">
+            </div>
+        </div>
+
+        <div class="modal-footer">
+            <button class="btn-outline" (click)="closeAddMilestone()">Cancel</button>
+            <button class="btn-primary-mentor" (click)="submitAddMilestone()" [disabled]="!newMilestone.title">
+                Add Milestone
+            </button>
+        </div>
+
+    </div>
+</div>
+
+<!-- ═══════ EVALUATE MILESTONE MODAL ═══════ -->
+<div class="modal-overlay" *ngIf="showEvaluateModal" (click)="closeEvaluate()">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+
+        <div class="modal-header">
+            <h3 class="modal-title">Evaluate <span class="grad-text-mentor">Milestone</span></h3>
+            <button class="btn-close" (click)="closeEvaluate()">
+                <i class="fas fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="modal-body">
+            <div class="form-group">
+                <label class="form-label">Decision</label>
+                <select [(ngModel)]="evaluation.status" class="form-input">
+                    <option value="completed">Approve & Complete</option>
+                    <option value="pending">Request Revision</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Feedback</label>
+                <textarea [(ngModel)]="evaluation.feedback" class="form-input" rows="4"
+                    placeholder="Provide constructive feedback..."></textarea>
+            </div>
+        </div>
+
+        <div class="modal-footer">
+            <button class="btn-outline" (click)="closeEvaluate()">Cancel</button>
+            <button class="btn-primary-mentor" (click)="submitEvaluation()">
+                Submit Evaluation
+            </button>
+        </div>
+
+    </div>
+</div>
+
+<!-- ═══════ PROJECT COMPLETED MODAL ═══════ -->
+<div class="modal-overlay" *ngIf="showCompleteModal" (click)="closeCompleteModal()">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+
+        <div class="modal-header">
+            <h3 class="modal-title">Complete <span class="grad-text-mentor">Project</span></h3>
+            <button class="btn-close" (click)="closeCompleteModal()">
+                <i class="fas fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="modal-body">
+            <p style="margin-bottom: 20px; color: #475569; font-size: 14px;">Before marking this project as fully
+                completed, please verify the following criteria:</p>
+
+            <div class="form-group" style="margin-bottom: 20px;">
+                <label style="font-weight: 600; color: #1e293b;">1. Has the mentee successfully completed all the
+                    milestones?</label>
+                <div class="radio-group" style="display: flex; gap: 15px; margin-top: 10px;">
+                    <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                        <input type="radio" name="q1" [(ngModel)]="compQ1" value="yes"> Yes
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                        <input type="radio" name="q1" [(ngModel)]="compQ1" value="no"> No
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 20px;">
+                <label style="font-weight: 600; color: #1e293b;">2. Does the actual output meet your
+                    expectations?</label>
+                <div class="radio-group" style="display: flex; gap: 15px; margin-top: 10px;">
+                    <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                        <input type="radio" name="q2" [(ngModel)]="compQ2" value="yes"> Yes
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                        <input type="radio" name="q2" [(ngModel)]="compQ2" value="no"> No
+                    </label>
+                </div>
+            </div>
+
+            <div *ngIf="compErrorMsg" class="alert-error"
+                style="background: #fef2f2; color: #ef4444; padding: 12px; border-radius: 8px; font-size: 13px; margin-bottom: 10px;">
+                <i class="fas fa-exclamation-triangle"></i> {{ compErrorMsg }}
+            </div>
+        </div>
+
+        <div class="modal-footer">
+            <button class="btn-cancel" (click)="closeCompleteModal()"
+                style="border: none; background: #e2e8f0; padding: 8px 16px; border-radius: 6px; font-weight: 600; cursor: pointer;">Cancel</button>
+            <button class="btn-submit" (click)="confirmProjectCompletion()"
+                style="background: #10b981; border: none; padding: 8px 16px; border-radius: 6px; font-weight: 600; color: white; cursor: pointer; margin-left: 10px;">Complete
+                Now</button>
+        </div>
+    </div>
+</div>

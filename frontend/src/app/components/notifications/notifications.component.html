@@ -1,0 +1,162 @@
+<div class="md-layout">
+
+    <!-- ═══════ SIDEBAR (STUDENT) ═══════ -->
+    <aside class="md-sidebar" *ngIf="userRole === 'student'">
+        <div class="sd-brand">
+            <div class="brand-icon"><i class="fas fa-flask"></i></div>
+            <span class="brand-name">Project Pilot</span>
+        </div>
+
+        <nav class="sd-nav">
+            <span class="nav-label">Main</span>
+            <a routerLink="/student/dashboard" routerLinkActive="active" class="nav-item">
+                <i class="fas fa-grid-2"></i><span>Dashboard</span>
+            </a>
+            <a routerLink="/student/all-projects" routerLinkActive="active" class="nav-item">
+                <i class="fas fa-folder-open"></i><span>My Projects</span>
+            </a>
+            <a routerLink="/student/find-mentor" routerLinkActive="active" class="nav-item">
+                <i class="fas fa-user-plus"></i><span>Find Mentor</span>
+            </a>
+
+            <span class="nav-label" style="margin-top:1rem">Communication</span>
+            <a routerLink="/chat" routerLinkActive="active" class="nav-item">
+                <i class="fas fa-message-lines"></i><span>Chat</span>
+                <app-chat-notification-badge></app-chat-notification-badge>
+            </a>
+            <a routerLink="/notifications" routerLinkActive="active" class="nav-item">
+                <i class="fas fa-bell"></i><span>Notifications</span>
+            </a>
+        </nav>
+
+        <div class="sd-sidebar-footer">
+            <a routerLink="/" class="nav-item logout-item">
+                <i class="fas fa-arrow-right-from-bracket"></i><span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- ═══════ SIDEBAR (MENTOR) ═══════ -->
+    <aside class="md-sidebar" *ngIf="userRole === 'mentor'">
+        <div class="sd-brand">
+            <div class="brand-icon"><i class="fas fa-flask"></i></div>
+            <span class="brand-name">Project Pilot</span>
+        </div>
+
+        <nav class="sd-nav">
+            <span class="nav-label">Main</span>
+            <a routerLink="/mentor/dashboard" routerLinkActive="active" class="nav-item">
+                <i class="fas fa-grid-2"></i><span>Dashboard</span>
+            </a>
+            <a routerLink="/mentor/mentees" routerLinkActive="active" class="nav-item">
+                <i class="fas fa-user-graduate"></i><span>My Mentees</span>
+            </a>
+            <a routerLink="/mentor/requests" routerLinkActive="active" class="nav-item">
+                <i class="fas fa-inbox"></i><span>Requests</span>
+            </a>
+
+            <span class="nav-label" style="margin-top:1rem">Communication</span>
+            <a routerLink="/chat" routerLinkActive="active" class="nav-item">
+                <i class="fas fa-message-lines"></i><span>Chat</span>
+                <app-chat-notification-badge></app-chat-notification-badge>
+            </a>
+            <a routerLink="/notifications" routerLinkActive="active" class="nav-item">
+                <i class="fas fa-bell"></i><span>Notifications</span>
+            </a>
+        </nav>
+
+        <div class="sd-sidebar-footer">
+            <a routerLink="/" class="nav-item logout-item">
+                <i class="fas fa-arrow-right-from-bracket"></i><span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- ═══════ MAIN ═══════ -->
+    <main class="md-main">
+
+        <!-- Topbar -->
+        <div class="md-topbar">
+            <div class="topbar-left">
+                <div class="welcome-pill" [ngClass]="userRole === 'mentor' ? 'mentor-pill' : 'student-pill'">
+                    <span class="pulse-dot"></span> Notifications
+                </div>
+                <h1 class="welcome-title">
+                    Your <span
+                        [ngClass]="userRole === 'mentor' ? 'grad-text-mentor' : 'grad-text-student'">Notifications</span>
+                </h1>
+                <p class="welcome-sub">Stay updated with your latest activities</p>
+            </div>
+            <div class="topbar-right">
+                <div class="notif-actions">
+                    <div class="tabs-container">
+                        <button class="tab-btn" [class.active]="!filterUnread"
+                            (click)="filterUnread = false; applyFilter()">
+                            All
+                        </button>
+                        <button class="tab-btn" [class.active]="filterUnread"
+                            (click)="filterUnread = true; applyFilter()">
+                            Unread
+                            <span class="tab-badge" *ngIf="getUnreadCount() > 0">{{ getUnreadCount() }}</span>
+                        </button>
+                    </div>
+                    <button class="btn-clear" (click)="clearAll()" *ngIf="notifications.length > 0">
+                        <i class="fas fa-trash-alt"></i> Clear All
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notifications List -->
+        <div class="notifications-container">
+
+            <!-- Empty State -->
+            <div class="empty-notifications" *ngIf="filteredNotifications.length === 0">
+                <div class="empty-icon-box">
+                    <i class="fas fa-bell-slash"></i>
+                </div>
+                <h4 *ngIf="filterUnread">No Unread Notifications</h4>
+                <h4 *ngIf="!filterUnread">No Notifications</h4>
+                <p *ngIf="filterUnread">You're all caught up!</p>
+                <p *ngIf="!filterUnread">Your notifications will appear here</p>
+            </div>
+
+            <!-- Notifications List -->
+            <div class="notifications-list" *ngIf="filteredNotifications.length > 0">
+
+                <div class="notification-card" *ngFor="let n of filteredNotifications; let i = index"
+                    [class.unread]="!n.read" [style.animation-delay]="i * 0.05 + 's'"
+                    (click)="goToChat(n.mentorId); markRead(n)">
+
+                    <div class="notif-icon">
+                        <span>{{ getIcon(n) }}</span>
+                    </div>
+
+                    <div class="notif-content">
+                        <div class="notif-header">
+                            <h4 class="notif-title">{{ n.title }}</h4>
+                            <span class="notif-time">{{ n.timestamp | date:'shortTime' }}</span>
+                        </div>
+                        <p class="notif-body">{{ n.body }}</p>
+                        <div class="notif-meta" *ngIf="n.mentorName">
+                            <span class="meta-name">{{ n.mentorName }}</span>
+                            <span class="meta-separator">•</span>
+                            <span class="meta-label">Update</span>
+                        </div>
+                    </div>
+
+                    <div class="notif-arrow">
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+
+                    <div class="unread-indicator" *ngIf="!n.read"></div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>

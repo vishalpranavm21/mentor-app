@@ -1,0 +1,48 @@
+graph TD
+    classDef client fill:#e3f2fd,stroke:#1976d2,stroke-width:2px,color:#0d47a1
+    classDef frontend fill:#ffe0b2,stroke:#f57c00,stroke-width:2px,color:#e65100
+    classDef backend fill:#c8e6c9,stroke:#388e3c,stroke-width:2px,color:#1b5e20
+    classDef database fill:#ffcdd2,stroke:#d32f2f,stroke-width:2px,color:#b71c1c
+    classDef realtime fill:#e0f7fa,stroke:#0097a7,stroke-width:2px,color:#006064
+
+    subgraph Clients["Client Connections"]
+        Web[Web Browser Access]:::client
+        Desktop[Electron Desktop App]:::client
+    end
+
+    subgraph Frontend["Frontend Layer (Angular 17)"]
+        UI[Angular Components / UI]:::frontend
+        Services[Angular State & Services]:::frontend
+        UI --> Services
+    end
+
+    subgraph RealTime["Real-Time Layer (Socket.io)"]
+        Socket[Socket.io Server]:::realtime
+        Events[Event Dispatcher: Chat, Typer, Updates]:::realtime
+        Socket --> Events
+    end
+
+    subgraph Backend["Backend API Layer (Node.js/Express)"]
+        Express[Express.js Server]:::backend
+        APIAuth[Auth & JWT Middleware]:::backend
+        Controllers[API Controllers: Auth, Projects, Chat]:::backend
+        
+        Express --> APIAuth
+        APIAuth --> Controllers
+    end
+
+    subgraph Data["Data Persistence Layer"]
+        MongoDB[(MongoDB / Mongoose)]:::database
+        FileStore[Local File Storage: Uploads]:::database
+    end
+
+    %% Communication Flow
+    Web -.-> UI
+    Desktop -.-> UI
+    
+    Services -- "HTTP REST Requests" --> Express
+    Services -- "WebSocket Live Connections" <--> Socket
+    
+    Controllers -- "CRUD & Aggregation" --> MongoDB
+    Controllers -- "Trigger Events" --> Socket
+    Controllers -- "Store Files" --> FileStore

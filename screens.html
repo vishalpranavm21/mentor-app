@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Screen Layouts - Mentorship Platform</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Plus+Jakarta+Sans:wght@400;600;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --p: #3b82f6;
+            --s: #8b5cf6;
+            --a: #f43f5e;
+            --bg: #0f172a;
+            --card: rgba(30, 41, 59, 0.7);
+            --border: rgba(255, 255, 255, 0.1);
+            --text: #f8fafc;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+        }
+
+        /* Glassmorphism utility */
+        .glass {
+            background: var(--card);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+        }
+
+        .section-nav {
+            position: fixed;
+            top: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 1rem;
+            z-index: 1000;
+            padding: 0.5rem;
+        }
+
+        .nav-btn {
+            padding: 0.6rem 1.2rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-decoration: none;
+            color: #fff;
+            transition: all 0.3s;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .screen-container {
+            min-height: 100vh;
+            padding: 6rem 2rem 4rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        .screen-container::before {
+            content: '';
+            position: absolute;
+            width: 40vw;
+            height: 40vw;
+            background: radial-gradient(circle, var(--p) 0%, transparent 70%);
+            filter: blur(120px);
+            top: -10vw;
+            left: -10vw;
+            opacity: 0.15;
+            z-index: -1;
+        }
+
+        .screen-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2rem;
+            color: var(--p);
+            margin-bottom: 1rem;
+            font-weight: 800;
+        }
+
+        /* 1. LANDING PAGE */
+        .hero {
+            max-width: 1200px;
+            width: 100%;
+            height: 800px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 4rem;
+        }
+
+        .hero-text h1 {
+            font-size: 4.5rem;
+            line-height: 1;
+            margin-bottom: 2rem;
+            background: linear-gradient(to right, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-text p {
+            font-size: 1.25rem;
+            color: #94a3b8;
+            max-width: 500px;
+            margin-bottom: 3rem;
+        }
+
+        .cta-btn {
+            background: linear-gradient(45deg, var(--p), var(--s));
+            color: #fff;
+            padding: 1.2rem 2.5rem;
+            border-radius: 100px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(59, 130, 246, 0.4);
+        }
+
+        .hero-visual {
+            position: relative;
+            width: 500px;
+            height: 500px;
+        }
+
+        .v-blob {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, var(--p), var(--s));
+            border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%;
+            animation: morph 8s ease-in-out infinite;
+            opacity: 0.3;
+        }
+
+        @keyframes morph {
+
+            0%,
+            100% {
+                border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%;
+            }
+
+            50% {
+                border-radius: 60% 40% 30% 70% / 50% 60% 40% 60%;
+            }
+        }
+
+        /* 2. MENTOR SCOUTING */
+        .scout-page {
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        .search-bar {
+            width: 100%;
+            padding: 1.5rem 2rem;
+            margin-bottom: 3rem;
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .search-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #fff;
+            font-size: 1.2rem;
+            font-family: inherit;
+        }
+
+        .filter-chip {
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        .filter-chip.active {
+            background: var(--p);
+            border-color: var(--p);
+        }
+
+        .mentor-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+        }
+
+        .mentor-card {
+            padding: 2rem;
+            transition: transform 0.3s;
+        }
+
+        .mentor-card:hover {
+            transform: translateY(-10px);
+        }
+
+        .m-header {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .m-avatar {
+            width: 60px;
+            height: 60px;
+            background: #334155;
+            border-radius: 16px;
+        }
+
+        .expertise-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin: 1.5rem 0;
+        }
+
+        .e-tag {
+            font-size: 0.7rem;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 0.3rem 0.6rem;
+            border-radius: 4px;
+        }
+
+        /* 3. PROJECT WIZARD */
+        .wizard-page {
+            max-width: 900px;
+            width: 100%;
+            padding: 4rem;
+        }
+
+        .step-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 4rem;
+            position: relative;
+        }
+
+        .step-indicator::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--border);
+            z-index: 0;
+        }
+
+        .step-dot {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--bg);
+            border: 2px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .step-dot.active {
+            border-color: var(--p);
+            color: var(--p);
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.4);
+        }
+
+        .form-group {
+            margin-bottom: 2rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.75rem;
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+
+        .form-input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            padding: 1.2rem;
+            border-radius: 12px;
+            color: #fff;
+            outline: none;
+        }
+
+        /* 4. AUTH SCREENS */
+        .auth-card {
+            width: 450px;
+            padding: 4rem;
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .auth-header h2 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="section-nav glass">
+        <a href="#landing" class="nav-btn">Landing</a>
+        <a href="#scout" class="nav-btn">Mentors</a>
+        <a href="#wizard" class="nav-btn">Wizard</a>
+        <a href="#auth" class="nav-btn">Login</a>
+    </nav>
+
+    <!-- LANDING PAGE -->
+    <div id="landing" class="screen-container">
+        <div class="screen-label">Screen 01 // Immersive Landing</div>
+        <div class="hero glass">
+            <div class="hero-text">
+                <h1>The Future of <br><span style="color: var(--p)">Mentorship</span></h1>
+                <p>Connect with industry leaders, manage your research projects, and accelerate your engineering
+                    journey.</p>
+                <div style="display: flex; gap: 1.5rem;">
+                    <button class="cta-btn">Get Started</button>
+                    <button
+                        style="background:transparent; color:#fff; border:none; font-weight:700; cursor:pointer;">Watch
+                        Demo <i class="fas fa-play" style="margin-left:0.5rem; font-size:0.8rem;"></i></button>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="v-blob"></div>
+                <div class="glass" style="position: absolute; top: 10%; right: 0; padding: 1.5rem; width: 200px;">
+                    <div style="display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.5rem;">
+                        <i class="fas fa-check-circle" style="color: var(--success);"></i>
+                        <span style="font-size: 0.7rem; font-weight: 700;">Project Approved</span>
+                    </div>
+                    <div style="font-size: 0.6rem; color: #94a3b8;">Mentor: Dr. Smith</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MENTOR SCOUTING -->
+    <div id="scout" class="screen-container" style="background: #020617;">
+        <div class="screen-label">Screen 02 // Mentor Discovery</div>
+        <div class="scout-page">
+            <div class="search-bar glass">
+                <i class="fas fa-search" style="color: #64748b;"></i>
+                <input type="text" class="search-input" placeholder="Search by tech stack, domain, or name...">
+                <div style="display: flex; gap: 0.5rem;">
+                    <span class="filter-chip active">All</span>
+                    <span class="filter-chip">AI/ML</span>
+                    <span class="filter-chip">IoT</span>
+                    <span class="filter-chip">Web</span>
+                </div>
+            </div>
+
+            <div class="mentor-grid">
+                <!-- Mentor 1 -->
+                <div class="mentor-card glass">
+                    <div class="m-header">
+                        <div class="m-avatar"></div>
+                        <div>
+                            <div style="font-weight: 700;">Dr. Sarah Connor</div>
+                            <div style="font-size: 0.7rem; color: var(--p);">PhD, Artificial Intelligence</div>
+                        </div>
+                    </div>
+                    <p style="font-size: 0.8rem; color: #94a3b8; line-height: 1.6;">Specializing in neural networks and
+                        deep learning for sustainable agriculture solutions.</p>
+                    <div class="expertise-tags">
+                        <span class="e-tag">TensorFlow</span>
+                        <span class="e-tag">Python</span>
+                        <span class="e-tag">PyTorch</span>
+                    </div>
+                    <button class="cta-btn"
+                        style="width: 100%; padding: 0.8rem; font-size: 0.8rem; box-shadow: none;">Request
+                        Guidance</button>
+                </div>
+
+                <!-- Mentor 2 -->
+                <div class="mentor-card glass">
+                    <div class="m-header">
+                        <div class="m-avatar" style="background: var(--s);"></div>
+                        <div>
+                            <div style="font-weight: 700;">Prof. James Wilson</div>
+                            <div style="font-size: 0.7rem; color: var(--p);">Full Stack Architect</div>
+                        </div>
+                    </div>
+                    <p style="font-size: 0.8rem; color: #94a3b8; line-height: 1.6;">Focusing on scalable cloud
+                        architectures and real-time data streaming systems.</p>
+                    <div class="expertise-tags">
+                        <span class="e-tag">Node.js</span>
+                        <span class="e-tag">AWS</span>
+                        <span class="e-tag">MongoDB</span>
+                    </div>
+                    <button class="cta-btn"
+                        style="width: 100%; padding: 0.8rem; font-size: 0.8rem; box-shadow: none;">Request
+                        Guidance</button>
+                </div>
+
+                <!-- Mentor 3 -->
+                <div class="mentor-card glass">
+                    <div class="m-header">
+                        <div class="m-avatar" style="background: var(--a);"></div>
+                        <div>
+                            <div style="font-weight: 700;">Dr. Lena Meyer</div>
+                            <div style="font-size: 0.7rem; color: var(--p);">Blockchain Researcher</div>
+                        </div>
+                    </div>
+                    <p style="font-size: 0.8rem; color: #94a3b8; line-height: 1.6;">Expert in decentralized finance
+                        protocols and smart contract security auditing.</p>
+                    <div class="expertise-tags">
+                        <span class="e-tag">Solidity</span>
+                        <span class="e-tag">Web3</span>
+                        <span class="e-tag">Ethereum</span>
+                    </div>
+                    <button class="cta-btn"
+                        style="width: 100%; padding: 0.8rem; font-size: 0.8rem; box-shadow: none;">Request
+                        Guidance</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PROJECT WIZARD -->
+    <div id="wizard" class="screen-container">
+        <div class="screen-label">Screen 03 // Project Creation Wizard</div>
+        <div class="wizard-page glass">
+            <div class="step-indicator">
+                <div class="step-dot active"><i class="fas fa-edit"></i></div>
+                <div class="step-dot"><i class="fas fa-user-check"></i></div>
+                <div class="step-dot"><i class="fas fa-rocket"></i></div>
+            </div>
+
+            <h2 style="margin-bottom: 2.5rem;">Project Details</h2>
+
+            <div class="form-group">
+                <label class="form-label">PROPOSAL TITLE</label>
+                <input type="text" class="form-input" placeholder="e.g. Decentralized Energy Grid">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">CORE PROBLEM STATEMENT</label>
+                <textarea class="form-input" rows="4"
+                    placeholder="Describe the challenge your project aims to solve..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">TECH STACK (KEYWORDS)</label>
+                <input type="text" class="form-input" placeholder="React, Node.js, IoT, MQTT...">
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 1rem; margin-top: 3rem;">
+                <button
+                    style="background:transparent; color:#fff; border:1px solid var(--border); padding:0.8rem 2rem; border-radius:50px; cursor:pointer;">Cancel</button>
+                <button class="cta-btn" style="padding:0.8rem 2.5rem; box-shadow:none;">Next Step <i
+                        class="fas fa-arrow-right" style="margin-left:0.5rem;"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AUTH SCREEN -->
+    <div id="auth" class="screen-container" style="background: #020617;">
+        <div class="screen-label">Screen 04 // Elegant Authentication</div>
+        <div class="auth-card glass">
+            <div class="auth-header">
+                <h2>Welcome Back</h2>
+                <p style="color: #94a3b8; font-size: 0.8rem;">Login to continue your mentorship journey</p>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">EMAIL ADDRESS</label>
+                <input type="email" class="form-input" placeholder="name@college.edu">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">PASSWORD</label>
+                <input type="password" class="form-input" placeholder="••••••••">
+            </div>
+
+            <button class="cta-btn" style="width: 100%; margin-top: 1rem;">Sign In</button>
+
+            <div style="text-align: center; margin-top: 2rem; font-size: 0.8rem; color: #94a3b8;">
+                Don't have an account? <a href="#"
+                    style="color: var(--p); text-decoration: none; font-weight: 700;">Join as Student</a>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>

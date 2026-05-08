@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mentorship Platform - System Design</title>
+
+    <!-- Stable Mermaid Version -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10.4.0/dist/mermaid.min.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            mermaid.initialize({
+                startOnLoad: false,
+                theme: "default",
+                securityLevel: "loose",
+                flowchart: {
+                    curve: "basis",
+                    useMaxWidth: true
+                }
+            });
+            mermaid.run();
+        });
+    </script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            max-width: 1400px;
+            margin: auto;
+            padding: 40px;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 40px;
+            margin-bottom: 50px;
+            color: #2c3e50;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 18px;
+            margin-bottom: 60px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.08);
+        }
+
+        h2 {
+            font-size: 28px;
+            margin-bottom: 30px;
+        }
+
+        /* 🔥 Make Mermaid Text Bigger */
+        .mermaid {
+            font-size: 20px !important;
+        }
+
+        /* 🔥 Make Boxes Bigger */
+        .mermaid .node rect,
+        .mermaid .node circle,
+        .mermaid .node polygon {
+            padding: 25px !important;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Mentorship Platform – System Design</h1>
+
+    <!-- ================= ARCHITECTURE ================= -->
+
+    <div class="container">
+        <h2>1. System Architecture Diagram</h2>
+
+        <div class="mermaid">
+            flowchart LR
+
+            subgraph Client_Layer
+            UI[User Interface]
+            SERVICES[Client Services]
+            end
+
+            subgraph Server_Layer
+            API[REST API]
+            MIDDLEWARE[Middleware]
+            CONTROLLERS[Controllers]
+            SOCKET[Socket.io]
+            end
+
+            subgraph Database_Layer
+            DB[(MongoDB Database)]
+            USER[(User Collection)]
+            PROJECT[(Project Collection)]
+            CHAT[(Chat Collection)]
+            end
+
+            UI --> SERVICES
+            SERVICES --> API
+            API --> MIDDLEWARE
+            MIDDLEWARE --> CONTROLLERS
+            CONTROLLERS --> DB
+            CONTROLLERS --> SOCKET
+            SOCKET -.-> UI
+
+            DB --- USER
+            DB --- PROJECT
+            DB --- CHAT
+        </div>
+    </div>
+
+    <!-- ================= USE CASE ================= -->
+
+    <div class="container">
+        <h2>2. UML Use Case Diagrams</h2>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:50px;">
+
+            <div>
+                <h3>Student</h3>
+                <div class="mermaid">
+                    flowchart TB
+                    Student((Student))
+
+                    UC1[Register / Login]
+                    UC2[Create Project]
+                    UC3[Browse Mentors]
+                    UC4[Request Mentorship]
+                    UC5[Submit Milestones]
+                    UC6[Chat with Mentor]
+                    UC7[Receive Notifications]
+
+                    Student --> UC1
+                    Student --> UC2
+                    Student --> UC3
+                    Student --> UC4
+                    Student --> UC5
+                    Student --> UC6
+                    Student --> UC7
+                </div>
+            </div>
+
+            <div>
+                <h3>Mentor</h3>
+                <div class="mermaid">
+                    flowchart TB
+                    Mentor((Mentor))
+
+                    MU1[Login]
+                    MU2[View Requests]
+                    MU3[Accept / Reject Request]
+                    MU4[Review Milestones]
+                    MU5[Provide Feedback]
+                    MU6[Chat with Student]
+                    MU7[Manage Availability]
+
+                    Mentor --> MU1
+                    Mentor --> MU2
+                    Mentor --> MU3
+                    Mentor --> MU4
+                    Mentor --> MU5
+                    Mentor --> MU6
+                    Mentor --> MU7
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ================= DFD ================= -->
+
+    <div class="container">
+        <h2>3. Data Flow Diagrams</h2>
+
+        <h3>Level 0 – Context Diagram</h3>
+
+        <div class="mermaid">
+            flowchart LR
+            STUDENT[Student] --> PLATFORM[ Mentorship Platform System ]
+            PLATFORM --> STUDENT
+            MENTOR[Mentor] --> PLATFORM
+            PLATFORM --> MENTOR
+        </div>
+
+        <h3 style="margin-top:50px;">Level 1 – Detailed DFD</h3>
+
+        <div class="mermaid">
+            flowchart LR
+
+            STUDENT --> AUTH[1.0 Authentication]
+            MENTOR --> AUTH
+            AUTH <--> D1[(User Data)]
+
+                STUDENT --> PROJECT_MGMT[2.0 Project Management]
+                PROJECT_MGMT <--> D2[(Project Data)]
+
+                    MENTOR --> REQUEST[3.0 Request Handling]
+                    REQUEST <--> D2
+
+                        STUDENT --> CHAT_SYS[4.0 Communication]
+                        MENTOR --> CHAT_SYS
+                        CHAT_SYS <--> D3[(Message Logs)]
+
+                            PROJECT_MGMT --> NOTIFY[5.0 Notification Engine]
+                            REQUEST --> NOTIFY
+                            NOTIFY --> STUDENT
+                            NOTIFY --> MENTOR
+        </div>
+    </div>
+
+    <!-- ================= DATA MODELS ================= -->
+
+    <div class="container">
+        <h2>5. Mongoose Models (Entity-Relationship Diagram)</h2>
+        <div class="mermaid">
+            erDiagram
+            USER ||--|| STUDENT : "is a"
+            USER ||--|| MENTOR : "is a"
+
+            STUDENT ||--o{ PROJECT : "creates"
+            MENTOR ||--o{ PROJECT : "guides"
+
+            PROJECT ||--o{ MILESTONE : "contains"
+
+            USER ||--o{ MESSAGE : "sends"
+            USER ||--o{ MESSAGE : "receives"
+
+            USER {
+            ObjectId _id
+            string email
+            string role
+            string password
+            date createdAt
+            }
+
+            STUDENT {
+            string name
+            string usn
+            string domain
+            string specialization
+            number year
+            }
+
+            MENTOR {
+            string name
+            number maxStudents
+            string summary
+            string shortDescription
+            string expertise
+            }
+
+            PROJECT {
+            string title
+            string idea
+            string status
+            number progress
+            string keywords
+            }
+
+            MILESTONE {
+            string title
+            string description
+            date dueDate
+            string status
+            string submission
+            string feedback
+            }
+
+            MESSAGE {
+            string content
+            date timestamp
+            boolean read
+            }
+        </div>
+    </div>
+
+
+    <!-- ================= SEQUENCE ================= -->
+
+    <div class="container">
+        <h2>4. Complete Mentorship Flow (Sequence Diagram)</h2>
+        <div class="mermaid">
+            sequenceDiagram
+            participant Student as 👤 Student (Angular)
+            participant API as 🚦 API Gateway
+            participant Auth as 🛡️ Auth Middleware
+            participant Controller as ⚙️ Project Controller
+            participant DB as 🗄️ MongoDB
+
+            Student->>API: POST /api/projects/mentor/request
+            API->>Auth: Verify JWT Token
+
+            alt Token Invalid
+            Auth-->>Student: 401 Unauthorized (Redirect to Login)
+            else Token Valid
+            Auth->>Controller: Forward Request (User identity verified)
+            Controller->>Controller: Validate Request Data
+
+            alt Validation Failed
+            Controller-->>Student: 400 Bad Request
+            else Validation Success
+            Controller->>DB: Update Project (Status: Pending, Set Mentor)
+            DB-->>Controller: Success
+            Controller-->>Student: 200 OK (Mentorship Requested)
+            end
+            end
+        </div>
+    </div>
+
+</body>
+
+</html>

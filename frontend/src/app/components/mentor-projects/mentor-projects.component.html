@@ -1,0 +1,127 @@
+<div class="md-layout">
+
+    <!-- ═══════ SIDEBAR ═══════ -->
+    <aside class="md-sidebar">
+        <div class="sd-brand">
+            <div class="brand-icon"><i class="fas fa-flask"></i></div>
+            <span class="brand-name">Project Pilot</span>
+        </div>
+
+        <nav class="sd-nav">
+            <span class="nav-label">Main</span>
+            <a routerLink="/mentor/dashboard" routerLinkActive="active" class="nav-item">
+                <i class="fas fa-table-cells-large"></i><span>Dashboard</span>
+            </a>
+            <a routerLink="/mentor/mentees" routerLinkActive="active" class="nav-item">
+                <i class="fas fa-users"></i><span>My Mentees</span>
+            </a>
+            <a routerLink="/mentor/requests" routerLinkActive="active" class="nav-item">
+                <i class="fas fa-inbox"></i><span>Requests</span>
+            </a>
+
+            <span class="nav-label" style="margin-top:1rem">Communication</span>
+            <a routerLink="/chat" routerLinkActive="active" class="nav-item">
+                <i class="fas fa-comments"></i><span>Chat</span>
+                <app-chat-notification-badge></app-chat-notification-badge>
+            </a>
+
+        </nav>
+
+        <div class="sd-sidebar-footer">
+            <a routerLink="/" class="nav-item logout-item">
+                <i class="fas fa-sign-out-alt"></i><span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- ═══════ MAIN CONTENT ═══════ -->
+    <main class="md-main">
+        <div class="md-topbar">
+            <div class="topbar-left">
+                <h1 class="welcome-title">All <span class="grad-text-mentor">Projects</span></h1>
+                <p class="welcome-sub">Overview of your ongoing, completed, and past mentees.</p>
+            </div>
+        </div>
+
+        <!-- Project Status Cards -->
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-icon green"><i class="fas fa-check-circle"></i></div>
+                <div class="stat-body">
+                    <span class="stat-value">{{ completedCount }}</span>
+                    <span class="stat-label">Completed</span>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon teal"><i class="fas fa-spinner fa-spin-pulse"></i></div>
+                <div class="stat-body">
+                    <span class="stat-value">{{ ongoingCount }}</span>
+                    <span class="stat-label">Ongoing</span>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon red"><i class="fas fa-times-circle"></i></div>
+                <div class="stat-body">
+                    <span class="stat-value">{{ droppedCount }}</span>
+                    <span class="stat-label">Dropped & Rejected</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="content-box">
+            <div *ngIf="loading" class="empty-state">
+                <i class="fas fa-circle-notch fa-spin"></i>
+                <p>Loading projects...</p>
+            </div>
+
+            <div *ngIf="error" class="alert-error">
+                <i class="fas fa-exclamation-triangle"></i> {{ error }}
+            </div>
+
+            <div *ngIf="!loading && !error && projects.length === 0" class="empty-state">
+                <div class="empty-icon-box" style="background: #f1f5f9; color: #94a3b8;"><i
+                        class="fas fa-folder-open"></i></div>
+                <h4>Zero Projects Found</h4>
+                <p>You haven't guided any projects yet.</p>
+            </div>
+
+            <div *ngIf="!loading && projects.length > 0" class="projects-grid">
+                <div class="project-card" *ngFor="let p of projects">
+                    <div class="pc-header">
+                        <div class="pc-status" [ngClass]="{
+                            'completed': p.status === 'completed',
+                            'in-progress': p.status === 'in_progress' || p.status === 'approved',
+                            'dropped': p.status === 'rejected' || p.status === 'dropped_by_mentor' || p.status === 'dropped_by_student'
+                        }">
+                            {{ p.status === 'in_progress' || p.status === 'approved' ? 'Ongoing' :
+                            (p.status === 'completed' ? 'Completed' : (p.status === 'dropped_by_mentor' ? 'Dropped out
+                            by mentor' : (p.status === 'dropped_by_student' ? 'Mentee decided to drop out' :
+                            'Rejected'))) }}
+                        </div>
+                        <span class="pc-date">{{ p.createdAt | date:'MMM d, yyyy' }}</span>
+                    </div>
+
+                    <h3 class="pc-title">{{ p.title }}</h3>
+                    <p class="pc-desc">{{ p.idea | slice:0:100 }}{{ p.idea.length > 100 ? '...' : '' }}</p>
+
+                    <div class="pc-student-info">
+                        <div class="pc-avatar">{{ p.student?.name?.charAt(0) || 'S' }}</div>
+                        <div class="pc-meta" style="flex: 1;">
+                            <span class="pc-name">{{ p.student?.name || 'Unknown Student' }}</span>
+                            <span class="pc-usn">{{ p.student?.usn || 'N/A' }}</span>
+                        </div>
+                        <a [routerLink]="['/chat']" [queryParams]="{ studentId: p.student?._id || p.student }"
+                            class="pc-chat-btn"
+                            style="background: rgba(99, 102, 241, 0.1); color: #6366f1; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 50%; transition: all 0.2s; flex-shrink: 0;"
+                            onmouseover="this.style.background='#6366f1'; this.style.color='white'"
+                            onmouseout="this.style.background='rgba(99, 102, 241, 0.1)'; this.style.color='#6366f1'">
+                            <i class="fas fa-comment-dots"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>

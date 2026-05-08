@@ -1,0 +1,65 @@
+<div class="split-auth-wrapper">
+
+    <!-- Left Panel -->
+    <div class="auth-left">
+
+        <div class="auth-form-container">
+
+            <h1 class="auth-title">Hi Student 👋</h1>
+            <p class="auth-subtitle">
+                Sign in to manage your academic projects.
+            </p>
+
+            <form (submit)="onLogin($event)">
+
+
+                <div class="form-group">
+                    <label class="form-label">USN</label>
+                    <input type="text" class="form-input" [(ngModel)]="loginData.usn" name="usn"
+                        placeholder="Enter your USN (e.g. 1RV21CS001)" required>
+
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-input" [(ngModel)]="loginData.password" name="password"
+                        placeholder="Enter your password" required>
+
+                </div>
+
+                <button class="btn btn-primary full-width">
+                    Login as Student
+                </button>
+
+                <div *ngIf="errorMessage" class="alert alert-error">
+                    {{ errorMessage }}
+                </div>
+
+            </form>
+
+
+            <p class="auth-footer">
+                Don't have an account?
+                <a routerLink="/register/student">Register here</a>
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- Right Panel -->
+    <div class="auth-right">
+
+        <div class="overlay"></div>
+
+        <div class="right-content">
+            <h2>Empower Your Academic Journey</h2>
+            <p>
+                Collaborate with mentors, track progress,
+                and turn ideas into successful projects.
+            </p>
+        </div>
+
+    </div>
+
+</div>
