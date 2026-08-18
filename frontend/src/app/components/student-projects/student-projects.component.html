@@ -1,0 +1,248 @@
+<div class="sp-layout">
+
+    <!-- ═══════ SIDEBAR ═══════ -->
+    <aside class="sd-sidebar">
+        <div class="sd-brand">
+            <div class="brand-icon"><i class="fas fa-flask"></i></div>
+            <span class="brand-name">Project Pilot</span>
+        </div>
+
+        <nav class="sd-nav">
+            <span class="nav-label">Main</span>
+            <a routerLink="/student/dashboard" routerLinkActive="active" class="nav-item">
+                <i class="fas fa-chart-pie"></i><span>Dashboard</span>
+            </a>
+            <a routerLink="/student/projects" routerLinkActive="active" class="nav-item">
+                <i class="fas fa-folder-open"></i><span>Create Project</span>
+            </a>
+            <a routerLink="/student/find-mentor" routerLinkActive="active" class="nav-item">
+                <i class="fas fa-search"></i><span>Find Mentor</span>
+            </a>
+            <a routerLink="/student/all-projects" routerLinkActive="active" class="nav-item">
+                <i class="fas fa-layer-group"></i><span>All Projects</span>
+            </a>
+
+            <span class="nav-label" style="margin-top:1rem">Communication</span>
+            <a routerLink="/chat" routerLinkActive="active" class="nav-item">
+                <i class="fas fa-comments"></i><span>Chat</span>
+                <app-chat-notification-badge></app-chat-notification-badge>
+            </a>
+
+        </nav>
+
+        <div class="sd-sidebar-footer">
+            <a routerLink="/" class="nav-item logout-item">
+                <i class="fas fa-arrow-right-from-bracket"></i><span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- ═══════ MAIN ═══════ -->
+    <main class="sp-main">
+
+        <!-- Header -->
+        <div class="sp-header">
+            <div class="sp-header-left">
+                <nav class="breadcrumb">
+                    <a routerLink="/student/dashboard">Dashboard</a>
+                    <i class="fas fa-chevron-right"></i>
+                    <span>{{ projectId ? 'Edit Project' : 'New Project' }}</span>
+                </nav>
+                <h1 class="sp-title">
+                    {{ projectId ? 'Edit your' : 'Create a new' }}
+                    <span class="grad-text">Project</span>
+                </h1>
+                <p class="sp-subtitle">
+                    {{ projectId ? 'Update your project details and find mentor matches.' : 'Fill in your project
+                    details and get matched with the right mentor.' }}
+                </p>
+            </div>
+
+            <div class="sp-status-pill" [class.saved]="projectId">
+                <span class="pulse-dot" [class.green]="projectId"></span>
+                {{ projectId ? 'Project Saved' : 'Ready to Create' }}
+            </div>
+        </div>
+
+        <!-- Alerts -->
+        <div class="alert-success" *ngIf="successMessage">
+            <i class="fas fa-circle-check"></i> {{ successMessage }}
+        </div>
+        <div class="alert-error" *ngIf="errorMessage">
+            <i class="fas fa-triangle-exclamation"></i> {{ errorMessage }}
+        </div>
+
+        <!-- Two-column grid -->
+        <div class="sp-grid">
+
+            <!-- LEFT: Form -->
+            <div class="sp-form-card">
+
+                <div class="form-section-title">
+                    <div class="form-section-icon"><i class="fas fa-pen-to-square"></i></div>
+                    Project Details
+                </div>
+
+                <form (submit)="$event.preventDefault()">
+
+                    <div class="sp-field">
+                        <label>Project Title <span class="required">*</span></label>
+                        <div class="sp-input-wrap">
+                            <i class="fas fa-heading icon"></i>
+                            <input class="sp-inp" type="text" name="projectTitle" [(ngModel)]="projectTitle"
+                                (ngModelChange)="onKeywordsChange()" placeholder="e.g. AI-based Plant Disease Detection"
+                                required>
+                        </div>
+                    </div>
+
+                    <div class="sp-field">
+                        <label>Project Description <span class="required">*</span></label>
+                        <div class="sp-input-wrap">
+                            <i class="fas fa-align-left icon top"></i>
+                            <textarea class="sp-inp" name="aboutProject" [(ngModel)]="aboutProject"
+                                (ngModelChange)="onKeywordsChange()"
+                                placeholder="Describe your project goals, methodology, and what you're trying to build…"
+                                rows="5" required></textarea>
+                        </div>
+                    </div>
+
+                    <div class="sp-field">
+                        <label>Keywords / Tech Stack</label>
+                        <div class="sp-input-wrap">
+                            <i class="fas fa-tags icon"></i>
+                            <input class="sp-inp" type="text" name="projectKeywords" [(ngModel)]="projectKeywords"
+                                (ngModelChange)="onKeywordsChange()"
+                                placeholder="e.g. Machine Learning, React, Node.js, Python">
+                        </div>
+                        <span class="field-hint">Separate with commas — used to match you with the right mentor.</span>
+                    </div>
+
+                    <div class="sp-field">
+                        <label>Guidance Needed</label>
+                        <div class="sp-input-wrap">
+                            <i class="fas fa-compass icon top"></i>
+                            <textarea class="sp-inp" name="guidanceNeeded" [(ngModel)]="guidanceNeeded"
+                                placeholder="What specific help are you looking for from a mentor?" rows="3"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="sp-form-actions">
+                        <button *ngIf="!projectId" type="button" class="btn-save" (click)="onSave()">
+                            Create Project <i class="fas fa-arrow-right"></i>
+                        </button>
+                        <button *ngIf="projectId" type="button" class="btn-update" (click)="onUpdate()">
+                            Save Changes <i class="fas fa-floppy-disk"></i>
+                        </button>
+                        <a *ngIf="projectId" [routerLink]="['/student/projects/details', projectId]" class="btn-view">
+                            View Details <i class="fas fa-eye"></i>
+                        </a>
+                    </div>
+
+                </form>
+            </div>
+
+            <!-- RIGHT: Suggested mentors -->
+            <aside class="sp-suggestions">
+
+                <div class="suggestions-header">
+                    <div class="suggestions-icon"><i class="fas fa-wand-magic-sparkles"></i></div>
+                    <div>
+                        <h3 class="suggestions-title">Suggested <span class="grad-text">Mentors</span></h3>
+                        <p class="suggestions-sub">Auto-matched based on your keywords</p>
+                    </div>
+                </div>
+
+                <!-- No keywords yet -->
+                <div class="suggestions-empty" *ngIf="!suggestedMentors || suggestedMentors.length === 0">
+                    <div class="empty-icon-box"><i class="fas fa-magnifying-glass"></i></div>
+                    <p>Start typing your project details to see mentor matches appear here.</p>
+                </div>
+
+                <!-- Mentor suggestion cards -->
+                <div class="suggestion-list" *ngIf="suggestedMentors && suggestedMentors.length > 0">
+                    <div class="suggestion-card" *ngFor="let mentor of suggestedMentors">
+
+                        <div class="sc-top">
+                            <div class="sc-avatar">{{ mentor.name?.charAt(0) || 'M' }}</div>
+                            <div class="sc-info">
+                                <h4 class="sc-name">{{ mentor.name }}</h4>
+                                <span class="sc-match" *ngIf="mentor.matchedKeywords?.length > 0">
+                                    <i class="fas fa-link"></i> {{ mentor.matchedKeywords.length }} Skill Match{{
+                                    mentor.matchedKeywords.length > 1 ? 'es' : '' }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="sc-tags">
+                            <span class="sc-tag" *ngFor="let exp of mentor.expertise?.slice(0, 3)">{{ exp }}</span>
+                        </div>
+
+                        <button class="sc-btn" (click)="connectToMentor(mentor)" [disabled]="!projectId"
+                            [class.locked]="!projectId">
+                            <span *ngIf="projectId"><i class="fas fa-paper-plane"></i> Send Request</span>
+                            <span *ngIf="!projectId"><i class="fas fa-lock"></i> Save project first</span>
+                        </button>
+
+                    </div>
+                </div>
+
+            </aside>
+
+        </div>
+    </main>
+</div>
+
+<!-- ═══════ REQUEST MODAL ═══════ -->
+<div class="modal-overlay" *ngIf="showRequestModal" (click)="closeRequestModal()">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+
+        <button class="modal-close" (click)="closeRequestModal()">
+            <i class="fas fa-xmark"></i>
+        </button>
+
+        <div class="modal-header">
+            <div class="modal-avatar">{{ selectedMentor?.name?.charAt(0) || 'M' }}</div>
+            <div>
+                <h2 class="modal-title">Request <span class="grad-text">{{ selectedMentor?.name }}</span></h2>
+                <p class="modal-sub">Confirm your project details before sending.</p>
+            </div>
+        </div>
+
+        <div class="modal-field">
+            <label>Project Title</label>
+            <div class="modal-input-wrap">
+                <i class="fas fa-folder icon"></i>
+                <input class="modal-inp" type="text" [(ngModel)]="requestData.title" placeholder="Project title"
+                    required>
+            </div>
+        </div>
+
+        <div class="modal-field">
+            <label>Project Idea</label>
+            <div class="modal-input-wrap">
+                <i class="fas fa-lightbulb icon top"></i>
+                <textarea class="modal-inp" [(ngModel)]="requestData.idea" rows="3"
+                    placeholder="Brief description of your project…" required></textarea>
+            </div>
+        </div>
+
+        <div class="modal-field">
+            <label>Guidance Needed</label>
+            <div class="modal-input-wrap">
+                <i class="fas fa-compass icon top"></i>
+                <textarea class="modal-inp" [(ngModel)]="requestData.guidanceNeeded" rows="2"
+                    placeholder="What do you need help with?"></textarea>
+            </div>
+        </div>
+
+        <div class="modal-actions">
+            <button class="btn-cancel" (click)="closeRequestModal()">Cancel</button>
+            <button class="btn-send" [disabled]="!requestData.title || !requestData.idea || isSending"
+                (click)="sendRequest()">
+                <span *ngIf="!isSending">Send Request <i class="fas fa-paper-plane"></i></span>
+                <span *ngIf="isSending"><i class="fas fa-spinner fa-spin"></i> Sending…</span>
+            </button>
+        </div>
+
+    </div>
+</div>

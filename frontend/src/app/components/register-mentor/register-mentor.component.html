@@ -1,0 +1,161 @@
+<div class="reg-page mentor-page">
+
+    <!-- Left Panel -->
+    <div class="left-panel">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+
+        <div class="panel-logo">
+            <span class="dot"></span> Project Pilot
+        </div>
+
+        <div class="panel-hero">
+            <div class="panel-badge">
+                <i class="fas fa-star"></i> Mentor Program
+            </div>
+            <h2 class="panel-title">
+                Share your wisdom.<br>
+                <span>Shape futures.</span>
+            </h2>
+            <p class="panel-desc">
+                Join a growing community of professionals mentoring the next generation of builders, thinkers, and
+                creators.
+            </p>
+        </div>
+
+        <div class="panel-testimonial">
+            <p>"Mentoring on Project Pilot changed the way I think about knowledge-sharing. Incredibly rewarding."</p>
+            <div class="testimonial-author">
+                <div class="avatar-circle">DR</div>
+                <div>
+                    <div class="author-name">Dr. Ritika Sharma</div>
+                    <div class="author-role">ML Lead · Google · 3 mentees</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Panel -->
+    <div class="right-panel">
+        <div class="form-container">
+
+            <div class="form-topnav">
+                <a routerLink="/" class="back-link"><i class="fas fa-arrow-left"></i> Back to Home</a>
+                <div class="step-indicator">
+                    <div class="step-dot active"></div>
+                    <div class="step-dot"></div>
+                    <div class="step-dot"></div>
+                </div>
+            </div>
+
+            <div class="form-heading">
+                <div class="form-eyebrow"><i class="fas fa-user-tie"></i> Mentor Registration</div>
+                <h1 class="form-title">Join as a <span class="grad-text">Mentor</span></h1>
+                <p class="form-subtitle">Create your profile and start making an impact today.</p>
+            </div>
+
+            <div *ngIf="errorMessage" class="alert-error animate-slide-up">
+                <i class="fas fa-exclamation-circle"></i> {{ errorMessage }}
+            </div>
+
+            <form (submit)="onRegister($event)" class="reg-form">
+                <div class="form-grid-2">
+
+                    <div class="field">
+                        <label>Full Name</label>
+                        <div class="input-wrap">
+                            <input class="inp" type="text" name="name" [(ngModel)]="registerData.name"
+                                placeholder="Prof. Jane Smith" required>
+                            <i class="fas fa-user icon"></i>
+                        </div>
+                    </div>
+
+                    <div class="field full">
+                        <label>Email Address</label>
+                        <div class="input-wrap">
+                            <input class="inp" type="email" name="email" [(ngModel)]="registerData.email"
+                                placeholder="mentor@university.edu" required>
+                            <i class="fas fa-envelope icon"></i>
+                        </div>
+                    </div>
+
+
+                    <div class="field">
+                        <label>Password</label>
+                        <div class="input-wrap">
+                            <input class="inp" type="password" name="password" [(ngModel)]="registerData.password"
+                                placeholder="Strong password" required>
+                            <i class="fas fa-lock icon"></i>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label>Confirm Password</label>
+                        <div class="input-wrap">
+                            <input class="inp" type="password" name="confirmPassword" [(ngModel)]="confirmPassword"
+                                placeholder="Confirm password" required>
+                            <i class="fas fa-lock-alert icon"></i>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label>Max Students</label>
+                        <div class="input-wrap">
+                            <input class="inp" type="number" name="maxStudents" [(ngModel)]="registerData.maxStudents"
+                                placeholder="e.g. 5" min="1" required>
+                            <i class="fas fa-users icon"></i>
+                        </div>
+                    </div>
+
+                    <div class="field full">
+                        <label>Areas of Expertise</label>
+                        <div class="input-wrap">
+                            <input class="inp" type="text" name="expertise" [(ngModel)]="registerData.expertise"
+                                placeholder="Type or pick below…" required>
+                            <i class="fas fa-brain icon"></i>
+                        </div>
+                        <div class="chips-area">
+                            <div class="chip" *ngFor="let chip of expertiseChips" [class.selected]="chip.selected"
+                                (click)="toggleExpertiseChip(chip)">
+                                {{ chip.label }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="field full">
+                        <label>Availability</label>
+                        <div class="avail-row">
+                            <div class="avail-pill" *ngFor="let slot of availabilitySlots" [class.active]="slot.active"
+                                (click)="toggleAvailability(slot)">
+                                {{ slot.label }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="field full">
+                        <label>Bio / Mentorship Style</label>
+                        <div class="input-wrap">
+                            <textarea class="inp" name="shortDescription" [(ngModel)]="registerData.shortDescription"
+                                rows="3"
+                                placeholder="Tell students about your approach, background, and what you enjoy mentoring…"
+                                (input)="updateWordCount()" required></textarea>
+                            <i class="fas fa-pen-line icon top"></i>
+                        </div>
+                        <div class="word-meta">
+                            <span [class.over-limit]="wordCount > 200">{{ wordCount }}/200 words</span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <button type="submit" class="submit-btn">
+                    Join as Mentor <i class="fas fa-arrow-right"></i>
+                </button>
+
+                <div class="form-divider">or</div>
+                <p class="signin-link">Already have an account? <a routerLink="/login/mentor">Sign In</a></p>
+            </form>
+
+        </div>
+    </div>
+</div>

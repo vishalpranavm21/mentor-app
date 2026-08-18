@@ -1,0 +1,314 @@
+<div class="md-layout">
+
+    <!-- ═══════ SIDEBAR ═══════ -->
+    <aside class="md-sidebar">
+        <div class="sd-brand">
+            <div class="brand-icon"><i class="fas fa-flask"></i></div>
+            <span class="brand-name">Project Pilot</span>
+        </div>
+
+        <nav class="sd-nav">
+            <span class="nav-label">Main</span>
+            <a routerLink="/mentor/dashboard" routerLinkActive="active" class="nav-item">
+                <i class="fas fa-chart-pie"></i><span>Dashboard</span>
+            </a>
+            <a routerLink="/mentor/mentees" routerLinkActive="active" class="nav-item">
+                <i class="fas fa-users"></i><span>My Mentees</span>
+            </a>
+            <a routerLink="/mentor/requests" routerLinkActive="active" class="nav-item">
+                <i class="fas fa-inbox"></i><span>Requests</span>
+                <span class="req-badge" *ngIf="pendingRequests > 0">{{ pendingRequests }}</span>
+            </a>
+
+            <span class="nav-label" style="margin-top:1rem">Communication</span>
+            <a routerLink="/chat" routerLinkActive="active" class="nav-item">
+                <i class="fas fa-comments"></i><span>Chat</span>
+                <app-chat-notification-badge></app-chat-notification-badge>
+            </a>
+
+        </nav>
+
+        <div class="sd-sidebar-footer">
+            <a routerLink="/" class="nav-item logout-item">
+                <i class="fas fa-sign-out-alt"></i><span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- ═══════ MAIN ═══════ -->
+    <main class="md-main">
+
+        <!-- Topbar -->
+        <div class="md-topbar">
+            <div class="topbar-left">
+                <div class="welcome-pill mentor-pill">
+                    <span class="pulse-dot"></span> Mentor Portal
+                </div>
+                <h1 class="welcome-title">
+                    Hi, <span class="grad-text-mentor">{{ userName }}</span> 👋
+                </h1>
+                <p class="welcome-sub">Here's your mentorship overview for today.</p>
+            </div>
+            <div class="topbar-right">
+                <div class="avatar-badge" (click)="openProfileModal()" style="cursor: pointer;">
+                    <div class="user-avatar mentor-avatar">{{ userName.charAt(0) }}</div>
+                    <div class="avatar-info">
+                        <span class="avatar-name">{{ userName }}</span>
+                        <span class="avatar-role" style="margin-left: 5px;">Mentor</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Error alert -->
+        <div class="alert-error" *ngIf="errorMessage">
+            <i class="fas fa-exclamation-triangle"></i> {{ errorMessage }}
+        </div>
+
+        <!-- Stats row -->
+        <div class="stats-row">
+
+            <div class="stat-card">
+                <div class="stat-icon teal"><i class="fas fa-users"></i></div>
+                <div class="stat-body" style="display: flex; flex-direction: column;">
+                    <span class="stat-value">{{ menteeCount }}<span class="stat-of">/{{ maxStudents }}</span></span>
+                    <span class="stat-label">Active Mentees</span>
+                </div>
+                <div class="stat-glow teal-glow"></div>
+            </div>
+
+            <div class="stat-card clickable" routerLink="/mentor/requests">
+                <div class="stat-icon amber"><i class="fas fa-envelope-open-text"></i></div>
+                <div class="stat-body" style="display: flex; flex-direction: column;">
+                    <span class="stat-value">{{ pendingRequests }}</span>
+                    <span class="stat-label">Pending Requests</span>
+                </div>
+                <div class="stat-glow amber-glow"></div>
+                <div class="stat-arrow"><i class="fas fa-arrow-right"></i></div>
+            </div>
+
+            <div class="stat-card clickable" routerLink="/mentor/all-projects">
+                <div class="stat-icon green"><i class="fas fa-layer-group"></i></div>
+                <div class="stat-body" style="display: flex; flex-direction: column;">
+                    <span class="stat-value">{{ completedProjects + droppedProjects + rejectedProjects }}</span>
+                    <span class="stat-label">Project Outcomes</span>
+                    <span class="stat-label" style="display: flex; gap: 8px; font-size: 0.75rem; margin-top: 2px;">
+                        <span title="Completed" style="color: #10b981; font-weight: 600;"><i
+                                class="fas fa-check-circle"></i> {{ completedProjects }}</span>
+                        <span title="Dropped" style="color: #ef4444; font-weight: 600;"><i
+                                class="fas fa-user-xmark"></i> {{ droppedProjects }}</span>
+                        <span title="Rejected" style="color: #f59e0b; font-weight: 600;"><i class="fas fa-ban"></i> {{
+                            rejectedProjects }}</span>
+                    </span>
+                </div>
+                <div class="stat-glow green-glow"></div>
+                <div class="stat-arrow"><i class="fas fa-arrow-right"></i></div>
+            </div>
+
+            <!-- Capacity bar card -->
+            <div class="stat-card capacity-card">
+                <div class="capacity-top">
+                    <span class="capacity-label">Slot Capacity</span>
+                    <span class="capacity-pct grad-text-mentor">
+                        {{ maxStudents > 0 ? ((menteeCount / maxStudents) * 100 | number:'1.0-0') : 0 }}%
+                    </span>
+                </div>
+                <div class="capacity-track">
+                    <div class="capacity-fill"
+                        [style.width.%]="maxStudents > 0 ? (menteeCount / maxStudents) * 100 : 0">
+                    </div>
+                </div>
+                <div class="capacity-sub">
+                    {{ maxStudents - menteeCount }} slot{{ (maxStudents - menteeCount) !== 1 ? 's' : '' }} remaining
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Two column layout -->
+        <div class="md-content-grid">
+
+            <!-- LEFT: Notifications Feed -->
+            <div class="md-main-col">
+                <div class="section-head">
+                    <h2 class="section-title" title="Recent alerts and updates">Recent <span
+                            class="grad-text-mentor">Notifications</span></h2>
+                    <button class="btn-clear-notifs" (click)="clearAllNotifications()"
+                        *ngIf="notifications && notifications.length > 0" title="Clear all notifications">
+                        <i class="fas fa-trash-alt" style="font-size: 14px;"></i> Clear All
+                    </button>
+                </div>
+
+                <!-- Empty notifications -->
+                <div class="empty-requests" *ngIf="!notifications || notifications.length === 0">
+                    <div class="empty-icon-box" style="background: #f1f5f9; color: #94a3b8;"><i
+                            class="fas fa-bell-slash" style="font-size: 32px;"></i>
+                    </div>
+                    <h4>You're all caught up!</h4>
+                    <p>No new notifications at this time.</p>
+                </div>
+
+                <!-- Notification cards -->
+                <div class="notification-card" *ngFor="let notif of notifications.slice(0, 8); let i = index"
+                    [class.unread]="!notif.read" [style.animation-delay]="i * 0.05 + 's'">
+
+                    <div class="notif-icon-box" [ngClass]="notif.type || 'info'">
+                        <i class="fas fa-info-circle" *ngIf="!notif.type || notif.type === 'info'"></i>
+                        <i class="fas fa-check-circle" *ngIf="notif.type === 'success'"></i>
+                        <i class="fas fa-exclamation-triangle" *ngIf="notif.type === 'warning'"></i>
+                        <i class="fas fa-times-circle" *ngIf="notif.type === 'error'"></i>
+                    </div>
+
+                    <div class="notif-content">
+                        <div class="notif-header">
+                            <h4 class="notif-title">{{ notif.title }}</h4>
+                            <span class="notif-time">{{ notif.timestamp | date:'shortTime' }}</span>
+                        </div>
+                        <p class="notif-body">{{ notif.body }}</p>
+                    </div>
+
+                    <div class="notif-actions" *ngIf="!notif.read">
+                        <button class="notif-read-btn" (click)="markNotificationAsRead(notif.id)" title="Mark as read">
+                            <i class="fas fa-check"></i>
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- RIGHT: Active mentees -->
+            <div class="md-side-col">
+                <div class="section-head">
+                    <h2 class="section-title" title="Students currently working under your guidance">Active <span
+                            class="grad-text-mentor">Mentees</span></h2>
+                    <a routerLink="/mentor/mentees" class="view-all-link"
+                        style="padding: 8px 16px; border-radius: 20px; background: linear-gradient(135deg, #6366f1, #22d3ee); color: white; display:flex; align-items:center; opacity: 0.9; transition: all 0.2s;"
+                        onmouseover="this.style.opacity='1'; this.style.transform='scale(1.05)'"
+                        onmouseout="this.style.opacity='0.9'; this.style.transform='scale(1)'"
+                        title="Track progress of all your ongoing student projects here">
+                        Track Progress <i class="fas fa-arrow-right" style="font-size: 14px; margin-left: 6px;"></i>
+                    </a>
+                </div>
+
+                <div class="no-mentees" *ngIf="!mentees || mentees.length === 0">
+                    <i class="fas fa-user-plus" style="font-size: 40px; margin-bottom: 12px; color: #cbd5e1;"></i>
+                    <p>No active mentees yet. Accept a request to get started!</p>
+                </div>
+
+                <div class="mentee-card" *ngFor="let mentee of mentees.slice(0, 5)">
+                    <div class="mentee-avatar" (click)="viewStudentProfile(mentee.student?._id, mentee.student?.name)"
+                        style="cursor: pointer;" title="View Student Details">{{ mentee.student?.name?.charAt(0) || 'S'
+                        }}</div>
+                    <div class="mentee-info" (click)="viewStudentProfile(mentee.student?._id, mentee.student?.name)"
+                        style="cursor: pointer;" title="View Student Details">
+                        <h4 class="mentee-name">{{ mentee.student?.name || mentee.title }}</h4>
+                        <span class="mentee-project"><i class="fas fa-folder-open"
+                                style="margin-right: 6px; opacity: 0.7;"></i>{{ mentee.title || 'Active project'
+                            }}</span>
+                    </div>
+                    <div class="mentee-progress-wrap" title="Project Completion: {{ mentee.progress || 0 }}%">
+                        <span class="mentee-pct">{{ mentee.progress || 0 }}%</span>
+                        <div class="mentee-bar">
+                            <div class="mentee-bar-fill" [style.width.%]="mentee.progress || 0"></div>
+                        </div>
+                    </div>
+                    <a [routerLink]="['/chat']" [queryParams]="{ studentId: mentee.student?._id || mentee.student }"
+                        class="mentee-chat-btn" title="Message Mentee">
+                        <i class="fas fa-comment-dots"></i>
+                    </a>
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Mentor Profile Detail Form Modal -->
+    <div class="profile-modal-overlay" *ngIf="showProfileModal" (click)="showProfileModal = false">
+        <div class="profile-modal" (click)="$event.stopPropagation()">
+            <div class="pm-header">
+                <h2>Mentor Profile Details</h2>
+                <button class="pm-close" (click)="showProfileModal = false"><i class="fas fa-times"></i></button>
+            </div>
+
+            <div class="pm-body">
+                <div class="pm-field">
+                    <label>Internal Contact Email</label>
+                    <input type="email" [(ngModel)]="mentorDetails.email" placeholder="example@college.edu">
+                </div>
+
+                <div class="pm-field">
+                    <label>College / Institution</label>
+                    <input type="text" [(ngModel)]="mentorDetails.institution"
+                        placeholder="Where did you study or work?">
+                </div>
+
+                <div class="pm-field">
+                    <label>Department / Workspace</label>
+                    <input type="text" [(ngModel)]="mentorDetails.department" placeholder="e.g. Computer Science Dept">
+                </div>
+
+                <div class="pm-field">
+                    <label>Years of Experience</label>
+                    <input type="text" [(ngModel)]="mentorDetails.experience" placeholder="e.g. 5+ years">
+                </div>
+
+                <div class="pm-field">
+                    <label>Job Description & Title</label>
+                    <textarea [(ngModel)]="mentorDetails.jobDescription" placeholder="What do you do currently?"
+                        rows="3"></textarea>
+                </div>
+            </div>
+
+            <div class="pm-footer">
+                <button class="pm-save-btn" (click)="saveMentorProfile()">Save Details</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mentor Viewing Student Profile Modal -->
+    <div class="profile-modal-overlay" *ngIf="selectedStudent" (click)="selectedStudent = null">
+        <div class="profile-modal" (click)="$event.stopPropagation()">
+            <div class="pm-header">
+                <h2>Student Profile Details</h2>
+                <button class="pm-close" (click)="selectedStudent = null"><i class="fas fa-times"></i></button>
+            </div>
+
+            <div class="pm-body">
+                <div class="pm-field"
+                    style="align-items: center; justify-content: center; text-align: center; gap: 10px; border-bottom: 1px solid #f1f5f9; padding-bottom: 15px;">
+                    <div class="user-avatar teal" style="width: 60px; height: 60px; font-size: 24px;">{{
+                        selectedStudent.name?.charAt(0) || 'S' }}</div>
+                    <div style="font-weight: 600; font-size: 18px;">{{ selectedStudent.name }}</div>
+                    <div style="color: #64748b; font-size: 13px;">{{ selectedStudent.email || 'No email provided' }}
+                    </div>
+                </div>
+
+                <div class="pm-field">
+                    <label>USN / Reg No.</label>
+                    <div class="pm-value" style="font-weight: 600;">{{ selectedStudent.usn || 'Not specified' }}</div>
+                </div>
+
+                <div class="pm-field">
+                    <label>Domain</label>
+                    <div class="pm-value">{{ selectedStudent.domain || 'Not specified' }}</div>
+                </div>
+
+                <div class="pm-field">
+                    <label>Specialization</label>
+                    <div class="pm-value">{{ selectedStudent.specialization || 'Not specified' }}</div>
+                </div>
+
+                <div class="pm-field">
+                    <label>Year / Semester</label>
+                    <div class="pm-value">{{ selectedStudent.year || 'Not specified' }}</div>
+                </div>
+            </div>
+
+            <div class="pm-footer">
+                <button class="pm-save-btn" style="background:#0ea5e9;" (click)="selectedStudent = null">Close</button>
+            </div>
+        </div>
+    </div>
+</div>

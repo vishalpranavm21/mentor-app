@@ -1,0 +1,143 @@
+<div class="md-layout">
+
+    <!-- ═══════ SIDEBAR ═══════ -->
+    <aside class="md-sidebar">
+        <div class="sd-brand">
+            <div class="brand-icon"><i class="fas fa-flask"></i></div>
+            <span class="brand-name">Project Pilot</span>
+        </div>
+
+        <nav class="sd-nav">
+            <span class="nav-label">Main</span>
+            <a routerLink="/mentor/dashboard" routerLinkActive="active" class="nav-item">
+                <i class="fas fa-table-cells-large"></i><span>Dashboard</span>
+            </a>
+            <a routerLink="/mentor/mentees" routerLinkActive="active" class="nav-item">
+                <i class="fas fa-user-graduate"></i><span>My Mentees</span>
+            </a>
+            <a routerLink="/mentor/requests" routerLinkActive="active" class="nav-item">
+                <i class="fas fa-inbox"></i><span>Requests</span>
+            </a>
+
+            <span class="nav-label" style="margin-top:1rem">Communication</span>
+            <a routerLink="/chat" routerLinkActive="active" class="nav-item">
+                <i class="fas fa-comments"></i><span>Chat</span>
+                <app-chat-notification-badge></app-chat-notification-badge>
+            </a>
+
+        </nav>
+
+        <div class="sd-sidebar-footer">
+            <a routerLink="/" class="nav-item logout-item">
+                <i class="fas fa-sign-out-alt"></i><span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- ═══════ MAIN ═══════ -->
+    <main class="md-main">
+
+        <!-- Topbar -->
+        <div class="md-topbar">
+            <div class="topbar-left">
+                <div class="welcome-pill mentor-pill">
+                    <span class="pulse-dot"></span> Mentee Requests
+                </div>
+                <h1 class="welcome-title">
+                    Pending <span class="grad-text-mentor">Requests</span>
+                </h1>
+                <p class="welcome-sub">Review and respond to student mentorship requests</p>
+            </div>
+            <div class="topbar-right">
+                <div class="tabs-container">
+                    <button class="tab-btn" [class.active]="activeTab === 'pending'" (click)="setTab('pending')">
+                        Pending
+                        <span class="tab-badge" *ngIf="requests.length > 0">{{ requests.length }}</span>
+                    </button>
+                    <button class="tab-btn" [class.active]="activeTab === 'history'" (click)="setTab('history')">
+                        History
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-requests" *ngIf="filteredRequests.length === 0">
+            <div class="empty-icon-box">
+                <i class="fas fa-inbox"></i>
+            </div>
+            <h4 *ngIf="activeTab === 'pending'">No Pending Requests</h4>
+            <h4 *ngIf="activeTab === 'history'">No History Yet</h4>
+            <p *ngIf="activeTab === 'pending'">All caught up! You have no new requests at the moment.</p>
+            <p *ngIf="activeTab === 'history'">Your accepted and declined requests will appear here.</p>
+        </div>
+
+        <!-- Requests Grid -->
+        <div class="requests-grid" *ngIf="filteredRequests.length > 0">
+
+            <div class="request-card-full" *ngFor="let req of filteredRequests; let i = index"
+                [style.animation-delay]="i * 0.05 + 's'">
+
+                <!-- Card Header -->
+                <div class="req-header">
+                    <div class="req-student">
+                        <div class="req-avatar">{{ req.student?.name?.charAt(0) || 'S' }}</div>
+                        <div class="req-student-info">
+                            <h4 class="req-student-name">{{ req.student?.name }}</h4>
+                            <span class="req-student-domain">{{ req.student?.domain || 'Student' }}</span>
+                        </div>
+                    </div>
+                    <div class="req-timestamp">
+                        <i class="fas fa-clock"></i> {{ req.createdAt | date:'shortDate' }}
+                    </div>
+                </div>
+
+                <!-- Project Title -->
+                <div class="req-project">
+                    <h5 class="req-project-title">{{ req.title }}</h5>
+                </div>
+
+                <!-- Guidance Needed -->
+                <div class="req-guidance">
+                    <div class="guidance-label">Guidance Needed</div>
+                    <p class="guidance-text">{{ req.guidanceNeeded }}</p>
+                </div>
+
+                <!-- Actions / Status -->
+                <div class="req-footer">
+
+                    <!-- Pending Actions -->
+                    <div class="req-actions" *ngIf="req.status === 'pending' || !req.status">
+                        <button class="btn-accept" (click)="acceptRequest(req)">
+                            <i class="fas fa-check"></i> Accept
+                        </button>
+                        <button class="btn-decline" (click)="declineRequest(req)">
+                            <i class="fas fa-xmark"></i> Decline
+                        </button>
+                    </div>
+
+                    <!-- Status Badge (for history) -->
+                    <div class="req-status" *ngIf="req.status && req.status !== 'pending'">
+                        <span class="status-badge" [ngClass]="{
+                            'status-approved': req.status === 'approved',
+                            'status-rejected': req.status === 'rejected'
+                        }">
+                            <span class="status-dot"></span>
+                            {{ req.status }}
+                        </span>
+                    </div>
+
+                    <!-- Chat Button -->
+                    <button class="btn-chat" (click)="sendMessage(req)">
+                        <i class="fas fa-message"></i>
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>

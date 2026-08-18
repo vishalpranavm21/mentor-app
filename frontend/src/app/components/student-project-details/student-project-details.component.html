@@ -1,0 +1,426 @@
+<div class="spd-layout">
+
+    <!-- ═══════ SIDEBAR ═══════ -->
+    <aside class="sd-sidebar">
+        <div class="sd-brand">
+            <div class="brand-icon"><i class="fas fa-flask"></i></div>
+            <span class="brand-name">Project Pilot</span>
+        </div>
+
+        <nav class="sd-nav">
+            <span class="nav-label">Main</span>
+            <a routerLink="/student/dashboard" routerLinkActive="active" class="nav-item">
+                <i class="fas fa-chart-pie"></i><span>Dashboard</span>
+            </a>
+            <a routerLink="/student/projects" routerLinkActive="active" class="nav-item">
+                <i class="fas fa-folder-open"></i><span>Create Project</span>
+            </a>
+            <a routerLink="/student/find-mentor" routerLinkActive="active" class="nav-item">
+                <i class="fas fa-search"></i><span>Find Mentor</span>
+            </a>
+            <a routerLink="/student/all-projects" routerLinkActive="active" class="nav-item">
+                <i class="fas fa-layer-group"></i><span>All Projects</span>
+            </a>
+
+            <span class="nav-label" style="margin-top:1rem">Communication</span>
+            <a routerLink="/chat" routerLinkActive="active" class="nav-item">
+                <i class="fas fa-comments"></i><span>Chat</span>
+                <app-chat-notification-badge></app-chat-notification-badge>
+            </a>
+        </nav>
+
+        <div class="sd-sidebar-footer">
+            <a routerLink="/" class="nav-item logout-item">
+                <i class="fas fa-arrow-right-from-bracket"></i><span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- ═══════ MAIN ═══════ -->
+    <main class="spd-main">
+
+        <!-- Header -->
+        <div class="spd-header">
+            <div class="spd-header-left">
+                <nav class="breadcrumb">
+                    <a routerLink="/student/dashboard">Dashboard</a>
+                    <i class="fas fa-chevron-right"></i>
+                    <a routerLink="/student/all-projects">Projects</a>
+                    <i class="fas fa-chevron-right"></i>
+                    <span>{{ projectTitle || 'Project Details' }}</span>
+                </nav>
+                <h1 class="spd-title">Project <span class="grad-text">Details</span></h1>
+                <p class="spd-subtitle">{{ projectTitle || 'Loading project…' }}</p>
+            </div>
+
+            <div class="spd-header-right">
+                <div class="status-badge" [class.approved]="status === 'approved'"
+                    [class.rejected]="status === 'rejected'" [class.pending]="status === 'pending' || !status">
+                    <span class="status-dot"></span>
+                    {{ (status || 'pending') | uppercase }}
+                </div>
+                <button class="edit-toggle-btn" (click)="toggleEdit()"
+                    *ngIf="status !== 'dropped_by_mentor' && status !== 'dropped_by_student'">
+                    <i class="fas" [class.fa-pen]="!isEditing" [class.fa-xmark]="isEditing"></i>
+                    {{ isEditing ? 'Cancel' : 'Edit' }}
+                </button>
+                <button class="edit-toggle-btn" (click)="dropMentorship()"
+                    *ngIf="status === 'approved' || status === 'in_progress'"
+                    style="background: #fee2e2; color: #ef4444; border-color: #fca5a5; margin-left: 10px;">
+                    <i class="fas fa-arrow-right-from-bracket"></i> Drop
+                </button>
+            </div>
+        </div>
+
+        <!-- Alerts -->
+        <div class="alert-success" *ngIf="successMessage">
+            <i class="fas fa-circle-check"></i> {{ successMessage }}
+        </div>
+        <div class="alert-error" *ngIf="errorMessage">
+            <i class="fas fa-triangle-exclamation"></i> {{ errorMessage }}
+        </div>
+
+        <!-- Content grid -->
+        <div class="spd-grid">
+
+            <!-- LEFT: Main content -->
+            <div class="spd-main-col">
+
+                <!-- Project info card -->
+                <div class="info-card">
+
+                    <!-- View mode -->
+                    <div *ngIf="!isEditing">
+                        <div class="info-card-top">
+                            <h2 class="project-name">{{ projectTitle }}</h2>
+                            <div class="kw-row" *ngIf="projectKeywords">
+                                <span class="kw-tag" *ngFor="let kw of projectKeywords.split(',')">{{ kw.trim()
+                                    }}</span>
+                            </div>
+                        </div>
+
+                        <div class="info-sections">
+                            <div class="info-section" *ngIf="aboutProject">
+                                <div class="info-section-label">
+                                    <i class="fas fa-align-left"></i> Description
+                                </div>
+                                <p class="info-section-text">{{ aboutProject }}</p>
+                            </div>
+
+                            <div class="info-section" *ngIf="guidanceNeeded">
+                                <div class="info-section-label">
+                                    <i class="fas fa-compass"></i> Guidance Needed
+                                </div>
+                                <p class="info-section-text">{{ guidanceNeeded }}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Edit mode -->
+                    <div *ngIf="isEditing" class="edit-form">
+                        <div class="edit-form-title">
+                            <i class="fas fa-pen-to-square"></i> Editing Project
+                        </div>
+
+                        <div class="sp-field">
+                            <label>Project Title</label>
+                            <div class="sp-input-wrap">
+                                <i class="fas fa-heading icon"></i>
+                                <input class="sp-inp" type="text" [(ngModel)]="editTitle" placeholder="Project title">
+                            </div>
+                        </div>
+
+                        <div class="sp-field">
+                            <label>Description</label>
+                            <div class="sp-input-wrap">
+                                <i class="fas fa-align-left icon top"></i>
+                                <textarea class="sp-inp" [(ngModel)]="editIdea" rows="4"
+                                    placeholder="Project description…"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="sp-field">
+                            <label>Guidance Needed</label>
+                            <div class="sp-input-wrap">
+                                <i class="fas fa-compass icon top"></i>
+                                <textarea class="sp-inp" [(ngModel)]="editGuidance" rows="3"
+                                    placeholder="What help do you need?"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="sp-field">
+                            <label>Keywords</label>
+                            <div class="sp-input-wrap">
+                                <i class="fas fa-tags icon"></i>
+                                <input class="sp-inp" type="text" [(ngModel)]="editKeywords"
+                                    placeholder="e.g. Python, ML, React">
+                            </div>
+                        </div>
+
+                        <div class="edit-actions">
+                            <button class="btn-cancel-edit" (click)="toggleEdit()">Cancel</button>
+                            <button class="btn-save-edit" (click)="onUpdate()">
+                                Save Changes <i class="fas fa-floppy-disk"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Milestones section -->
+                <div class="milestones-section">
+                    <div class="milestones-header">
+                        <div class="milestones-title-row">
+                            <div class="milestones-icon"><i class="fas fa-flag-checkered"></i></div>
+                            <div>
+                                <h2 class="milestones-title">Milestones</h2>
+                                <p class="milestones-sub">Track and submit your project milestones</p>
+                            </div>
+                        </div>
+                        <div class="milestones-count-badge">
+                            {{ milestones.length }} milestone{{ milestones.length !== 1 ? 's' : '' }}
+                        </div>
+                    </div>
+
+                    <!-- Empty milestones -->
+                    <div class="milestones-empty" *ngIf="milestones.length === 0">
+                        <div class="empty-icon-box"><i class="fas fa-list-check"></i></div>
+                        <h4>No milestones yet</h4>
+                        <p>Milestones will be assigned once a mentor approves your project.</p>
+                    </div>
+
+                    <!-- Milestone cards -->
+                    <div class="milestone-card" *ngFor="let mil of milestones; let i = index"
+                        [class.completed]="mil.status === 'completed'" [class.submitted]="mil.status === 'submitted'">
+
+                        <div class="milestone-index">{{ i + 1 }}</div>
+
+                        <div class="milestone-body">
+                            <div class="milestone-top-row">
+                                <h4 class="milestone-name">{{ mil.title }}</h4>
+                                <span class="milestone-due" *ngIf="mil.dueDate">
+                                    <i class="fas fa-calendar"></i> {{ mil.dueDate | date:'dd MMM yyyy' }}
+                                </span>
+                            </div>
+
+                            <p class="milestone-desc">{{ mil.description }}</p>
+
+                            <!-- Submission preview -->
+                            <div class="submission-preview"
+                                *ngIf="mil.status === 'submitted' || mil.status === 'completed'"
+                                style="background: #f8fafc; padding: 12px; border-radius: 8px; margin: 12px 0;">
+                                <div
+                                    style="font-size: 12px; font-weight: 600; color: #64748b; margin-bottom: 8px; text-transform: uppercase;">
+                                    Your Submission</div>
+                                <a *ngIf="mil.submission?.startsWith('/uploads')"
+                                    [href]="'http://10.93.12.68:5000' + mil.submission" target="_blank"
+                                    class="submission-file"
+                                    style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; background: #e2e8f0; color: #0f172a; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: 500; margin-bottom: 8px;">
+                                    <i class="fas fa-file-arrow-down"></i> View Attached File
+                                </a>
+                                <div *ngIf="mil.submission && !mil.submission.startsWith('/uploads')"
+                                    class="submission-text"
+                                    style="font-size: 14px; color: #334155; white-space: pre-wrap; margin-bottom: 8px;">
+                                    {{ mil.submission }}
+                                </div>
+                                <div *ngIf="mil.submissionText" class="submission-text"
+                                    style="font-size: 14px; color: #334155; white-space: pre-wrap;">
+                                    {{ mil.submissionText }}
+                                </div>
+                            </div>
+
+                            <!-- Feedback -->
+                            <div class="milestone-feedback" *ngIf="mil.feedback">
+                                <i class="fas fa-comment-lines"></i>
+                                <span>{{ mil.feedback }}</span>
+                            </div>
+
+                            <div class="milestone-footer">
+                                <!-- Status chip -->
+                                <div class="milestone-status-chip" [class.chip-completed]="mil.status === 'completed'"
+                                    [class.chip-submitted]="mil.status === 'submitted'"
+                                    [class.chip-pending]="mil.status === 'pending'">
+                                    <i class="fas" [class.fa-check-double]="mil.status === 'completed'"
+                                        [class.fa-clock-rotate-left]="mil.status === 'submitted'"
+                                        [class.fa-circle-dot]="mil.status === 'pending'"></i>
+                                    {{ mil.status | titlecase }}
+                                </div>
+
+                                <!-- Actions -->
+                                <button *ngIf="mil.status === 'pending'" class="btn-submit-milestone"
+                                    (click)="openSubmitModal(mil)">
+                                    Submit <i class="fas fa-paper-plane"></i>
+                                </button>
+
+                                <div class="submitted-info" *ngIf="mil.status === 'submitted'">
+                                    <span><i class="fas fa-spinner fa-spin"></i> Under Review</span>
+                                    <button class="btn-cancel-sub" (click)="cancelSubmissionRequest(mil)">
+                                        <i class="fas fa-xmark"></i> Cancel
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Suggested Mentors Section (For draft/unassigned projects) -->
+                <div class="suggested-mentors-section" *ngIf="!mentor || status === 'draft'">
+                    <div class="milestones-header">
+                        <div class="milestones-title-row">
+                            <div class="milestones-icon"><i class="fas fa-users-viewfinder"></i></div>
+                            <div>
+                                <h2 class="milestones-title">Suggested <span class="grad-text">Mentors</span></h2>
+                                <p class="milestones-sub">Based on your project idea and keywords</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div *ngIf="suggestedMentors.length === 0" class="milestones-empty">
+                        <div class="empty-icon-box"><i class="fas fa-user-slash"></i></div>
+                        <h4>No matches found</h4>
+                        <p>Try adding more descriptive keywords to your project.</p>
+                    </div>
+
+                    <div class="mentors-grid">
+                        <div class="mentor-card" *ngFor="let m of suggestedMentors" (click)="sendRequestToMentor(m)">
+                            <div class="mentor-avatar-lg">{{ m.name?.charAt(0) || 'M' }}</div>
+                            <div class="mentor-card-info">
+                                <h4 class="mentor-card-name">{{ m.name }}</h4>
+                                <div class="mentor-tags" *ngIf="m.expertise?.length > 0">
+                                    <span class="mtag" *ngFor="let tag of m.expertise">{{ tag }}</span>
+                                </div>
+                            </div>
+                            <div class="mentor-card-slots">
+                                <span class="slots-badge">{{ (m.maxStudents != null ? m.maxStudents : 5) -
+                                    (m.currentStudents || 0) }} slots available</span>
+                                <span
+                                    style="font-size: 0.75rem; color: #8b5cf6; margin-left: auto; font-weight: 700;">Select
+                                    <i class="fas fa-arrow-right"></i></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- RIGHT: Sidebar cards -->
+            <aside class="spd-side-col">
+
+                <!-- Progress card -->
+                <div class="side-card progress-card">
+                    <div class="progress-card-top">
+                        <span class="progress-label">Overall Progress</span>
+                        <span class="progress-pct grad-text">{{ progress }}%</span>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill" [style.width.%]="progress"></div>
+                    </div>
+                    <div class="progress-desc">
+                        {{ completedCount }} of {{ milestones.length }} milestones completed
+                    </div>
+
+                    <!-- Mini milestone pills -->
+                    <div class="milestone-pills" *ngIf="milestones.length > 0">
+                        <div class="mpill" *ngFor="let m of milestones" [class.mpill-done]="m.status === 'completed'"
+                            [class.mpill-sub]="m.status === 'submitted'" [title]="m.title">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project meta card -->
+                <div class="side-card meta-card">
+                    <h3 class="meta-card-title">Project Info</h3>
+
+                    <div class="meta-row">
+                        <div class="meta-icon" [class.meta-active]="status === 'approved'">
+                            <i class="fas fa-circle-check"></i>
+                        </div>
+                        <div class="meta-info">
+                            <span class="meta-label">Status</span>
+                            <span class="meta-val" [class.green]="status === 'approved'"
+                                [class.red]="status === 'rejected'">
+                                {{ (status || 'Pending') | titlecase }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="meta-row">
+                        <div class="meta-icon" [class.meta-active]="true">
+                            <i class="fas fa-flag-checkered"></i>
+                        </div>
+                        <div class="meta-info">
+                            <span class="meta-label">Milestones</span>
+                            <span class="meta-val">{{ milestones.length }} total</span>
+                        </div>
+                    </div>
+
+                    <div class="meta-row">
+                        <div class="meta-icon" [class.meta-active]="completedCount > 0">
+                            <i class="fas fa-trophy"></i>
+                        </div>
+                        <div class="meta-info">
+                            <span class="meta-label">Completed</span>
+                            <span class="meta-val">{{ completedCount }} done</span>
+                        </div>
+                    </div>
+
+                </div>
+
+            </aside>
+
+        </div>
+    </main>
+</div>
+
+<!-- ═══════ SUBMIT MILESTONE MODAL ═══════ -->
+<div class="modal-overlay" *ngIf="showSubmitModal" (click)="closeSubmitModal()">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+
+        <button class="modal-close" (click)="closeSubmitModal()">
+            <i class="fas fa-xmark"></i>
+        </button>
+
+        <div class="modal-header">
+            <div class="modal-icon"><i class="fas fa-paper-plane"></i></div>
+            <div>
+                <h2 class="modal-title">Submit Milestone</h2>
+                <p class="modal-sub">{{ selectedMilestone?.title }}</p>
+            </div>
+        </div>
+
+        <!-- Text submission -->
+        <div class="modal-field">
+            <label>Notes / Text Submission</label>
+            <div class="modal-input-wrap">
+                <i class="fas fa-pen-line icon top"></i>
+                <textarea class="modal-inp" [(ngModel)]="submissionText" rows="4"
+                    placeholder="Describe your implementation, what you built, and how it works…"></textarea>
+            </div>
+        </div>
+
+        <!-- File upload -->
+        <div class="modal-field">
+            <label>Upload File (Optional)</label>
+            <div class="file-drop-zone" [class.has-file]="selectedFile">
+                <input type="file" id="milFileUpload" class="file-input" (change)="onFileSelected($event)">
+                <label for="milFileUpload" class="file-drop-content">
+                    <i class="fas" [class.fa-cloud-arrow-up]="!selectedFile" [class.fa-file-check]="selectedFile"></i>
+                    <p *ngIf="!selectedFile">Click or drag file here</p>
+                    <p *ngIf="selectedFile" class="file-name">{{ selectedFile.name }}</p>
+                    <span>PDF, ZIP, or Document files</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="modal-actions">
+            <button class="btn-cancel" (click)="closeSubmitModal()">Cancel</button>
+            <button class="btn-send" [disabled]="submitting || (!submissionText && !selectedFile)"
+                (click)="submitMilestone()">
+                <span *ngIf="!submitting">Submit <i class="fas fa-paper-plane"></i></span>
+                <span *ngIf="submitting"><i class="fas fa-spinner fa-spin"></i> Submitting…</span>
+            </button>
+        </div>
+
+    </div>
+</div>

@@ -1,0 +1,197 @@
+<div class="fm-layout">
+
+    <!-- ═══════ SIDEBAR ═══════ -->
+    <aside class="sd-sidebar">
+        <div class="sd-brand">
+            <div class="brand-icon"><i class="fas fa-flask"></i></div>
+            <span class="brand-name">Project Pilot</span>
+        </div>
+
+        <nav class="sd-nav">
+            <span class="nav-label">Main</span>
+            <a routerLink="/student/dashboard" routerLinkActive="active" class="nav-item">
+                <i class="fas fa-chart-pie"></i><span>Dashboard</span>
+            </a>
+            <a routerLink="/student/projects" routerLinkActive="active" class="nav-item">
+                <i class="fas fa-folder-open"></i><span>Create Project</span>
+            </a>
+            <a routerLink="/student/find-mentor" routerLinkActive="active" class="nav-item">
+                <i class="fas fa-search"></i><span>Find Mentor</span>
+            </a>
+            <a routerLink="/student/all-projects" routerLinkActive="active" class="nav-item">
+                <i class="fas fa-layer-group"></i><span>All Projects</span>
+            </a>
+
+            <span class="nav-label" style="margin-top:1rem">Communication</span>
+            <a routerLink="/chat" routerLinkActive="active" class="nav-item">
+                <i class="fas fa-comments"></i><span>Chat</span>
+                <app-chat-notification-badge></app-chat-notification-badge>
+            </a>
+
+        </nav>
+
+        <div class="sd-sidebar-footer">
+            <a routerLink="/" class="nav-item logout-item">
+                <i class="fas fa-arrow-right-from-bracket"></i><span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- ═══════ MAIN ═══════ -->
+    <main class="fm-main">
+
+        <!-- Header -->
+        <div class="fm-header">
+            <div class="fm-header-left">
+                <nav class="breadcrumb">
+                    <a routerLink="/student/dashboard">Dashboard</a>
+                    <i class="fas fa-chevron-right"></i>
+                    <span>Find Mentor</span>
+                </nav>
+                <h1 class="fm-title">Find your <span class="grad-text">Mentor</span></h1>
+                <p class="fm-subtitle">Browse experts and send a mentorship request in seconds.</p>
+            </div>
+            <div class="fm-header-stats">
+                <div class="hstat">
+                    <span class="hstat-num">{{ mentors.length }}</span>
+                    <span class="hstat-label">Mentors Available</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search & Filter bar -->
+        <div class="fm-search-bar">
+            <div class="search-wrap">
+                <i class="fas fa-magnifying-glass search-icon"></i>
+                <input class="search-inp" type="text" [(ngModel)]="filters.name" (input)="onFilterChange()"
+                    placeholder="Search by name or expertise…">
+            </div>
+
+            <div class="filter-pills">
+                <div class="results-count" *ngIf="!loading">
+                    <i class="fas fa-users"></i> {{ filteredMentors.length }} found
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading -->
+        <div *ngIf="loading" class="loading-state">
+            <div class="spinner"></div>
+            <p>Scanning network…</p>
+        </div>
+
+        <!-- Mentor grid -->
+        <div class="mentor-grid" *ngIf="!loading">
+
+            <!-- Empty state -->
+            <div *ngIf="filteredMentors.length === 0" class="empty-state">
+                <div class="empty-icon"><i class="fas fa-users-slash"></i></div>
+                <h3>No mentors found</h3>
+                <p>Try adjusting your filters or search term.</p>
+            </div>
+
+            <!-- Mentor card -->
+            <div class="mentor-card" *ngFor="let mentor of filteredMentors; let i = index"
+                [style.animation-delay]="i * 0.05 + 's'">
+
+                <!-- Match badge -->
+                <div class="match-badge" *ngIf="mentor.matchedKeywords?.length > 0">
+                    <i class="fas fa-link"></i> Domain Match: {{ mentor.matchedKeywords.length }} Skill{{
+                    mentor.matchedKeywords.length > 1 ? 's' : '' }}
+                </div>
+
+                <!-- Avatar + name -->
+                <div class="mentor-top">
+                    <div class="mentor-avatar">{{ mentor.name?.charAt(0) || 'M' }}</div>
+                    <div class="mentor-top-info">
+                        <h3 class="mentor-name">{{ mentor.name }}</h3>
+                        <span class="mentor-domain">{{ mentor.jobDescription || 'Mentor' }}</span>
+                    </div>
+                </div>
+
+                <!-- Stats row -->
+                <div class="mentor-stats">
+                    <div class="mstat">
+                        <span class="mstat-val">{{ mentor.menteeCount || 0 }}</span>
+                        <span class="mstat-label">Mentees</span>
+                    </div>
+                    <div class="mstat-divider"></div>
+                    <div class="mstat">
+                        <span class="mstat-val">{{ mentor.maxStudents - (mentor.currentStudents || 0) }}</span>
+                        <span class="mstat-label">Slots Left</span>
+                    </div>
+                </div>
+
+                <!-- Expertise tags -->
+                <div class="exp-tags">
+                    <span class="exp-tag" *ngFor="let exp of mentor.expertise?.slice(0, 3)">{{ exp }}</span>
+                </div>
+
+                <!-- Matched keywords (if any) -->
+                <!-- Bio -->
+                <p class="mentor-bio">
+                    "{{ mentor.shortDescription || mentor.jobDescription || 'Dedicated mentor ready to help you navigate
+                    your academic projects.' }}"
+                </p>
+
+                <!-- Actions -->
+                <div class="mentor-actions">
+                    <button class="btn-request" (click)="viewProfile(mentor)">
+                        Send Request <i class="fas fa-paper-plane"></i>
+                    </button>
+                    <button class="btn-chat" (click)="connectMentor(mentor)">
+                        <i class="fas fa-message"></i>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<!-- ═══════ REQUEST MODAL ═══════ -->
+<div class="modal-overlay" *ngIf="showRequestModal" (click)="closeRequestModal()">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+
+        <button class="modal-close" (click)="closeRequestModal()">
+            <i class="fas fa-xmark"></i>
+        </button>
+
+        <div class="modal-header">
+            <div class="modal-mentor-avatar">{{ selectedMentor?.name?.charAt(0) || 'M' }}</div>
+            <div>
+                <h2 class="modal-title">Request <span class="grad-text">{{ selectedMentor?.name }}</span></h2>
+                <p class="modal-sub">Which project are you requesting guidance for?</p>
+            </div>
+        </div>
+
+        <form (submit)="$event.preventDefault(); sendRequest()">
+            <div class="modal-field" *ngIf="myProjects.length > 0">
+                <label>Select Project</label>
+                <div class="modal-input-wrap">
+                    <i class="fas fa-folder icon"></i>
+                    <select class="modal-inp" [(ngModel)]="selectedProjectId" name="projectId" required style="appearance: auto; padding-left: 2.5rem; width: 100%; border: 1px solid #e5e7eb; border-radius: 8px; height: 42px; background: white;">
+                        <option value="" disabled selected>-- Select a project --</option>
+                        <option *ngFor="let p of myProjects" [value]="p._id">{{ p.title }}</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="modal-field" *ngIf="myProjects.length === 0">
+                <div style="background: #fef3c7; color: #92400e; padding: 12px; border-radius: 8px; font-size: 0.9rem; margin-top: 10px;">
+                    <i class="fas fa-exclamation-triangle"></i> You don't have any available projects to request a mentor for. 
+                    <a routerLink="/student/projects" style="color: #d97706; font-weight: bold; text-decoration: underline; margin-left: 5px;" (click)="closeRequestModal()">Create a project first</a>.
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" (click)="closeRequestModal()">Cancel</button>
+                <button type="submit" class="btn-send" [disabled]="isSending || !selectedProjectId">
+                    <span *ngIf="!isSending">Send Request <i class="fas fa-paper-plane"></i></span>
+                    <span *ngIf="isSending"><i class="fas fa-spinner fa-spin"></i> Sending…</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

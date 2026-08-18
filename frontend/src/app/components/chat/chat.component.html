@@ -1,0 +1,228 @@
+<div class="md-layout">
+
+    <!-- ═══════ SIDEBAR (STUDENT) ═══════ -->
+    <aside class="md-sidebar" *ngIf="currentUser?.role === 'student'">
+        <div class="sd-brand">
+            <div class="brand-icon"><i class="fas fa-flask"></i></div>
+            <span class="brand-name">Project Pilot</span>
+        </div>
+
+        <nav class="sd-nav">
+            <span class="nav-label">Main</span>
+            <a routerLink="/student/dashboard" routerLinkActive="active" class="nav-item">
+                <i class="fas fa-chart-pie"></i><span>Dashboard</span>
+            </a>
+            <a routerLink="/student/all-projects" routerLinkActive="active" class="nav-item">
+                <i class="fas fa-folder-open"></i><span>My Projects</span>
+            </a>
+            <a routerLink="/student/find-mentor" routerLinkActive="active" class="nav-item">
+                <i class="fas fa-user-plus"></i><span>Find Mentor</span>
+            </a>
+
+            <span class="nav-label" style="margin-top:1rem">Communication</span>
+            <a routerLink="/chat" routerLinkActive="active" class="nav-item">
+                <i class="fas fa-comments"></i><span>Chat</span>
+                <app-chat-notification-badge></app-chat-notification-badge>
+            </a>
+
+        </nav>
+
+        <div class="sd-sidebar-footer">
+            <a routerLink="/" class="nav-item logout-item">
+                <i class="fas fa-sign-out-alt"></i><span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- ═══════ SIDEBAR (MENTOR) ═══════ -->
+    <aside class="md-sidebar" *ngIf="currentUser?.role === 'mentor'">
+        <div class="sd-brand">
+            <div class="brand-icon"><i class="fas fa-flask"></i></div>
+            <span class="brand-name">Project Pilot</span>
+        </div>
+
+        <nav class="sd-nav">
+            <span class="nav-label">Main</span>
+            <a routerLink="/mentor/dashboard" routerLinkActive="active" class="nav-item">
+                <i class="fas fa-chart-pie"></i><span>Dashboard</span>
+            </a>
+            <a routerLink="/mentor/mentees" routerLinkActive="active" class="nav-item">
+                <i class="fas fa-users"></i><span>My Mentees</span>
+            </a>
+            <a routerLink="/mentor/requests" routerLinkActive="active" class="nav-item">
+                <i class="fas fa-inbox"></i><span>Requests</span>
+            </a>
+
+            <span class="nav-label" style="margin-top:1rem">Communication</span>
+            <a routerLink="/chat" routerLinkActive="active" class="nav-item">
+                <i class="fas fa-comments"></i><span>Chat</span>
+                <app-chat-notification-badge></app-chat-notification-badge>
+            </a>
+
+        </nav>
+
+        <div class="sd-sidebar-footer">
+            <a routerLink="/" class="nav-item logout-item">
+                <i class="fas fa-sign-out-alt"></i><span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- ═══════ MAIN CHAT AREA ═══════ -->
+    <main class="chat-main">
+
+        <div class="chat-container">
+
+            <!-- ═══════ CONTACTS SIDEBAR ═══════ -->
+            <aside class="chat-sidebar">
+
+                <div class="chat-sidebar-header">
+                    <h2 class="sidebar-title">Messages</h2>
+                    <span class="contacts-count">{{ contacts.length }} Contacts</span>
+                </div>
+
+                <div class="contacts-list">
+                    <div class="contact-item" *ngFor="let contact of contacts; let i = index"
+                        [class.active]="selectedContact?._id === contact._id" [style.animation-delay]="i * 0.05 + 's'"
+                        (click)="selectContact(contact)">
+
+                        <div class="contact-avatar-wrap">
+                            <div class="contact-avatar">{{ contact.name?.charAt(0) || 'U' }}</div>
+                            <div class="unread-badge" *ngIf="contact.unreadCount > 0">{{ contact.unreadCount > 99 ?
+                                '99+' : contact.unreadCount }}</div>
+                        </div>
+
+                        <div class="contact-info">
+                            <div class="contact-header">
+                                <span class="contact-name">{{ contact.name }}</span>
+                                <span class="contact-time" *ngIf="contact.lastMessageTime">
+                                    {{ contact.lastMessageTime | date:'shortTime' }}
+                                </span>
+                            </div>
+                            <p class="contact-last-msg">{{ contact.lastMessage || contact.role || 'Start conversation'
+                                }}</p>
+                        </div>
+
+                    </div>
+                </div>
+
+            </aside>
+
+            <!-- ═══════ MESSAGES AREA ═══════ -->
+            <section class="messages-area">
+
+                <!-- Messages Header -->
+                <header class="messages-header" *ngIf="selectedContact">
+                    <div class="header-left">
+                        <div class="header-avatar">{{ selectedContact.name?.charAt(0) || 'U' }}</div>
+                        <div class="header-info">
+                            <h3 class="header-name">{{ selectedContact.name }}</h3>
+                            <span class="header-status" [class.approved]="isApproved" [class.pending]="!isApproved">
+                                {{ isApproved ? 'Active' : 'Waiting for Approval' }}
+                            </span>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- Empty State -->
+                <div class="chat-empty-state" *ngIf="!selectedContact">
+                    <div class="empty-icon-box">
+                        <i class="fas fa-comments"></i>
+                    </div>
+                    <h4>No Conversation Selected</h4>
+                    <p>Select a contact to start messaging</p>
+                </div>
+
+                <!-- Messages Window -->
+                <div class="messages-window" #scrollContainer *ngIf="selectedContact">
+
+                    <!-- Error Banner -->
+                    <div class="message-banner error" *ngIf="errorMessage">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <span>{{ errorMessage }}</span>
+                    </div>
+
+                    <!-- Status Banner -->
+                    <div class="message-banner info" *ngIf="statusMessage && !isApproved && !errorMessage">
+                        <i class="fas fa-clock"></i>
+                        <span>{{ statusMessage }}</span>
+                    </div>
+
+                    <!-- Messages -->
+                    <div class="message-bubble-row" *ngFor="let msg of messages" [class.me]="isMe(msg)">
+                        <div class="message-bubble" [class.me]="isMe(msg)">
+                            <ng-container *ngIf="msg.content">
+                                <!-- Standard Message -->
+                                <p class="bubble-text" *ngIf="!msg.content.startsWith('__PAYMENT_REQUEST__')">{{ msg.content }}</p>
+                                
+                                <!-- Payment Request Card -->
+                                <div class="payment-card" *ngIf="msg.content.startsWith('__PAYMENT_REQUEST__')" style="background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 15px; margin: 5px 0; color: #1e293b; min-width: 250px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);">
+                                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                                        <div style="background: #e0e7ff; color: #4f46e5; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px;">
+                                            <i class="fas fa-file-invoice-dollar"></i>
+                                        </div>
+                                        <div>
+                                            <h4 style="margin: 0; font-size: 15px; font-weight: 600;">Payment Request</h4>
+                                            <span style="font-size: 12px; color: #64748b;">Guidance Fee</span>
+                                        </div>
+                                    </div>
+                                    <div style="font-size: 24px; font-weight: 700; color: #0f172a; margin-bottom: 15px;">
+                                        ₹{{ msg.content.split('__')[2] }}
+                                    </div>
+                                    <!-- Action Button -->
+                                    <button *ngIf="currentUser?.role === 'student'" (click)="initiatePayment(msg.content.split('__')[2])" style="width: 100%; background: linear-gradient(135deg, #10b981, #059669); color: white; border: none; padding: 10px; border-radius: 8px; font-weight: 600; cursor: pointer; transition: opacity 0.2s;" onmouseover="this.style.opacity='0.9'" onmouseout="this.style.opacity='1'">
+                                        Pay Now <i class="fas fa-arrow-right" style="margin-left: 5px;"></i>
+                                    </button>
+                                    <div *ngIf="currentUser?.role === 'mentor'" style="text-align: center; font-size: 13px; color: #64748b; font-weight: 500;">
+                                        Waiting for student payment...
+                                    </div>
+                                </div>
+                            </ng-container>
+                            <a *ngIf="msg.fileUrl" [href]="'http://10.93.12.68:5000' + msg.fileUrl"
+                                target="_blank" class="chat-file-link">
+                                <i class="fas fa-file"></i> {{ msg.fileName }}
+                            </a>
+                            <span class="bubble-time">{{ msg.timestamp | date:'shortTime' }}</span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Message Input -->
+                <footer class="messages-footer" *ngIf="selectedContact">
+                    <form class="message-form" (submit)="sendMessage(); $event.preventDefault()">
+
+                        <div class="input-wrapper" [class.disabled]="!isApproved">
+                            <label class="btn-attach" [class.disabled]="!isApproved"
+                                style="margin: 0; padding: 8px; cursor: pointer; display: inline-flex; color: #64748b;" title="Attach File">
+                                <i class="fas fa-paperclip"></i>
+                                <input type="file" #fileInput (change)="onFileSelected($event)" style="display: none;"
+                                    [disabled]="!isApproved">
+                            </label>
+
+                            <!-- Mentor Payment Request Button -->
+                            <button *ngIf="currentUser?.role === 'mentor'" type="button" class="btn-request-pay" [class.disabled]="!isApproved"
+                                (click)="sendPaymentRequest()" [disabled]="!isApproved"
+                                style="background: none; border: none; color: #d97706; padding: 8px; cursor: pointer; font-size: 16px;" title="Request Payment">
+                                <i class="fas fa-hand-holding-dollar"></i>
+                            </button>
+
+                            <input type="text" class="message-input" [(ngModel)]="newMessage" name="messageInput"
+                                [placeholder]="isApproved ? 'Type your message...' : 'Chat locked - Awaiting approval'"
+                                [disabled]="!isApproved" autocomplete="off">
+                        </div>
+
+                        <button type="submit" class="btn-send" [disabled]="!newMessage.trim() || !isApproved">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+
+                    </form>
+                </footer>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</div>

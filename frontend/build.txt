@@ -1,0 +1,52 @@
+node.exe : - Building...
+At line:1 char:1
++ & "C:\Program 
+Files\nodejs/node.exe" 
+"C:\Program 
+Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~
+    + CategoryInfo           
+   : NotSpecified: (- Build  
+  ing...:String) [], Remot   
+ eException
+    + FullyQualifiedErrorId  
+   : NativeCommandError
+ 
+
+Application bundle generation failed. [7.983 seconds]
+
+X [ERROR] NG5002: Unexpected 
+closing tag "main". It may 
+happen when the tag has 
+already been closed by 
+another tag. For more info 
+see https://www.w3.org/TR/htm
+l5/syntax.html#closing-elemen
+ts-that-have-implied-end-tags
+ [plugin angular-compiler]
+
+    src/app/components/studen
+t-project-details/student-pro
+ject-details.component.html:3
+44:4:
+      344 ???     </main>
+          ???     ~~~~~~~
+
+  Error occurs in the 
+template of component Student
+ProjectDetailsComponent.
+
+    src/app/components/studen
+t-project-details/student-pro
+ject-details.component.ts:13:
+15:
+      13 ???   templateUrl: '
+./student-project-details.com
+ponent.html',
+         ???                ~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~
+
+

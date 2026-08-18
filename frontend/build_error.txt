@@ -1,0 +1,111 @@
+﻿
+> frontend@0.0.0 build
+> ng build --source-map=false
+
+node.exe : - 
+Building...
+At line:1 char:1
++ & "C:\Program Files\
+nodejs/node.exe" 
+"C:\Program 
+Files\nodejs/node_mo 
+...
++ ~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~
+~~~~~
+    + CategoryInfo    
+          : 
+NotSpecified: (- B    
+uilding...:String) 
+[],     
+RemoteException
+    + 
+FullyQualifiedErrorI  
+  d : 
+NativeCommandError
+ 
+
+Application bundle generation failed. [20.508 seconds]
+
+X [ERROR] NG5002: 
+Unexpected closing 
+tag "div". It may 
+happen when the tag 
+has already been 
+closed by another 
+tag. For more info 
+see https://www.w3.org
+/TR/html5/syntax.html#
+closing-elements-that-
+have-implied-end-tags 
+[plugin 
+angular-compiler]
+
+    src/app/components
+/student-project-detai
+ls/student-project-det
+ails.component.html:22
+1:0:
+      221 Γöé </div>
+          Γò╡ ~~~~~~
+
+  Error occurs in the 
+template of component 
+StudentProjectDetailsC
+omponent.
+
+    src/app/components
+/student-project-detai
+ls/student-project-det
+ails.component.ts:12:1
+5:
+      12 Γöé   
+templateUrl: './studen
+t-project-details.comp
+onent.html',
+         Γò╡          
+      ~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~
+~~~~
+
+
+X [ERROR] NG5002: 
+Unexpected closing 
+tag "div". It may 
+happen when the tag 
+has already been 
+closed by another 
+tag. For more info 
+see https://www.w3.org
+/TR/html5/syntax.html#
+closing-elements-that-
+have-implied-end-tags 
+[plugin 
+angular-compiler]
+
+    src/app/components
+/student-projects/stud
+ent-projects.component
+.html:142:0:
+      142 Γöé </div>
+          Γò╡ ~~~~~~
+
+  Error occurs in the 
+template of component 
+StudentProjectsCompone
+nt.
+
+    src/app/components
+/student-projects/stud
+ent-projects.component
+.ts:14:15:
+      14 Γöé   
+templateUrl: './studen
+t-projects.component.h
+tml',
+         Γò╡          
+      ~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~
+
+
