@@ -51,8 +51,8 @@ npm install
 ```
 Create a `.env` file in the backend folder:
 ```env
-MONGODB_URI=mongodb://127.0.0.1:27017/mentor-student-db
-JWT_SECRET=Vishal@123
+MONGODB_URI=
+JWT_SECRET=
 RAZORPAY_KEY_ID=your_razorpay_test_key
 RAZORPAY_KEY_SECRET=your_razorpay_test_secret
 ```
